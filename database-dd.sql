@@ -1,0 +1,157 @@
+-- create database dailydesk;
+-- use dailydesk;
+
+-- create table users(
+-- 		id int auto_increment primary key,
+--         username varchar(50) not null,
+--         email varchar(100) unique not null,
+--         password varchar(255) not null,
+--         created_at timestamp default current_timestamp
+        
+
+-- );
+
+-- create table tasks(
+-- 		id int auto_increment primary key,
+--         user_id int,
+--         task_name varchar(255) not null,
+--         status enum('Pending','Completed') default 'Pending',
+--         created_at date,
+--         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--         foreign key (user_id) references users(id)
+        
+
+-- );
+
+-- create table books(
+-- 		id int auto_increment primary key,
+--         user_id int,
+--         book_name varchar(255) not null,
+--         author_name varchar(255),
+--         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--         status enum('Reading','Completed') default 'Reading',
+        
+--         foreign key (user_id) references users(id)
+        
+-- );
+
+-- create table diary(
+-- 		id int auto_increment primary key,
+--         user_id int,
+--         entry_date date,
+--         mood varchar(30),
+--         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--         entry_text text,
+--         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--         foreign key (user_id) references users(id)
+-- );
+
+-- create table transactions(
+-- 		id int auto_increment primary key,
+--         user_id int,
+--         amount decimal(10,2),
+--         category varchar(100),
+--         transaction_type enum('Income','Expense'),
+--         transaction_date date,
+--         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--         foreign key (user_id) references user(id)
+-- );
+
+-- create table savings(
+-- 		id int auto_increment primary key,
+--         user_id int,
+--         amount decimal(10,2),
+--         foreign key (user_id) references users(id)
+-- );
+
+
+-- ============================================
+-- DailyDesk Database Schema (Supabase / PostgreSQL)
+-- ============================================
+-- Note: Supabase uses PostgreSQL, not MySQL.
+-- Syntax changes from your original MySQL version:
+--   auto_increment        -> GENERATED ALWAYS AS IDENTITY
+--   enum('a','b')          -> CHECK (col IN ('a','b'))
+--   create database/use   -> not needed (Supabase gives you one database already)
+-- ============================================
+
+-- USERS TABLE
+create table users (
+    id int auto_increment primary key,
+    username varchar(50) unique not null,
+    email varchar(100) unique not null,
+    password varchar(255) not null,
+    created_at timestamp default current_timestamp
+);
+
+-- TASKS TABLE (Task Manager tool)
+create table tasks (
+   id int auto_increment primary key,
+    user_id bigint not null references users(id) on delete cascade,
+    task_name varchar(255) not null,
+    status varchar(20) default 'Pending' check (status in ('Pending','Completed')),
+    created_at timestamp default current_timestamp
+);
+
+-- BOOKS TABLE (Book Tracker tool)
+create table books (
+    id int auto_increment primary key,
+    user_id bigint not null references users(id) on delete cascade,
+    book_name varchar(255) not null,
+    author_name varchar(255),
+    status varchar(20) default 'Reading' check (status in ('Reading','Completed')),
+    created_at timestamp default current_timestamp
+);
+
+-- DIARY TABLE (Personal Diary tool)
+create table diary (
+    id int auto_increment primary key,
+    user_id bigint not null references users(id) on delete cascade,
+    entry_date date not null,
+    mood varchar(30),
+    entry_text text not null,
+    created_at timestamp default current_timestamp,
+    -- one diary entry per user per day, matches your "only 1 entry/day" rule
+    unique (user_id, entry_date)
+);
+
+-- TRANSACTIONS TABLE (Money Tracker - expenses & balance additions)
+create table transactions (
+   id int auto_increment primary key,
+    user_id bigint not null references users(id) on delete cascade,
+    amount decimal(10,2) not null,
+    category varchar(100),
+    transaction_type varchar(20) not null check (transaction_type in ('Income','Expense')),
+    transaction_date date default current_date,
+    created_at timestamp default current_timestamp
+);
+
+-- SAVINGS TABLE (Money Tracker - hidden savings tab)
+-- one row per user, holding their running total
+create table savings (
+    id int auto_increment primary key,
+    user_id bigint unique not null references users(id) on delete cascade,
+    amount decimal(10,2) default 0,
+    updated_at timestamp default current_timestamp
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

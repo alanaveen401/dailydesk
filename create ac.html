@@ -1,0 +1,229 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Create Account</title>
+        <style>
+            body{
+                margin:0;
+                display:flex;
+                justify-content:center;
+                align-items:center;
+                height:100vh;
+                background-color:rgb(210,222,232);
+                font-family:Georgia, serif;
+                position:relative;
+                overflow:hidden;
+            }
+
+            .register{
+                width:400px;
+                background:white;
+                padding:30px;
+                border-radius:15px;
+                box-shadow:0px 4px 20px rgba(0,0,0,0.15);
+                text-align:center;
+                position:relative;
+                z-index:2;
+            }
+
+            .register h1{
+                color:#4a77d4;
+                margin-bottom:5px;
+            }
+
+            .register h3{
+                margin-bottom:8px;
+            }
+
+            .register p{
+                color:#666;
+            }
+
+            .register label{
+                display:block;
+                text-align:left;
+                margin-top:15px;
+                margin-bottom:5px;
+                font-weight:bold;
+            }
+
+            .register input{
+                width:100%;
+                padding:12px;
+                border:1px solid #ccc;
+                border-radius:8px;
+                box-sizing:border-box;
+            }
+
+            .register button{
+                width:100%;
+                margin-top:20px;
+                padding:12px;
+                background:#4a77d4;
+                color:white;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-size:16px;
+            }
+
+            .register button:hover{
+                background:#3d65ba;
+            }
+
+            .register a{
+                text-decoration:none;
+                color:#4a77d4;
+            }
+            .bg-icon{
+                position:absolute;
+                font-size:90px;
+                opacity:0.08;
+            }
+
+            .book{
+                top:10%;
+                left:12%;
+            }
+
+            .money{
+                top:20%;
+                right:12%;
+            }
+
+            .todo{
+                bottom:18%;
+                left:15%;
+            }
+
+            .diary{
+                bottom:12%;
+                right:15%;
+            }
+
+            .notice-banner{
+                display:none;
+                margin-top:15px;
+                background:#EFF6FF;
+                color:#1D4ED8;
+                border:1px solid #BFDBFE;
+                border-radius:10px;
+                padding:10px 15px;
+                font-size:14px;
+                font-weight:600;
+            }
+
+            .notice-banner.show{
+                display:block;
+            }
+
+            .notice-banner.warn{
+                background:#FEF2F2;
+                color:#B91C1C;
+                border-color:#FECACA;
+            }
+        </style>
+    </head>
+    <body>
+
+<div class="bg-icon book">📖</div>
+<div class="bg-icon money">₹</div>
+<div class="bg-icon todo">☑</div>
+<div class="bg-icon diary">✎</div>
+
+<div class="register">
+
+    <h1><a href="Home.html">DailyDesk</a></h1>
+
+    <h3>Create Your Account</h3>
+
+    <p>Start your productivity journey today</p>
+
+    <div id="noticeBanner" class="notice-banner"></div>
+
+    <form id="signupForm">
+
+        <label>Username</label>
+        <input type="text" id="username" required>
+
+        <label>Email</label>
+        <input type="email" id="email" required>
+
+        <label>Password</label>
+        <input type="password" id="password" minlength="8" required>
+
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" minlength="8" required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <hr>
+
+    <p>
+        Already have an account?
+        <a href="log in.html">Login</a>
+    </p>
+
+</div>
+
+<script>
+    function showNotice(message, isWarning){
+        let banner = document.getElementById("noticeBanner");
+        banner.textContent = message;
+        banner.classList.add("show");
+
+        if(isWarning){
+            banner.classList.add("warn");
+        }
+        else{
+            banner.classList.remove("warn");
+        }
+    }
+
+    document.getElementById("signupForm").addEventListener("submit", async function(e){
+        e.preventDefault();
+
+        let username = document.getElementById("username").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let password = document.getElementById("password").value;
+        let confirmPassword = document.getElementById("confirmPassword").value;
+
+        if(password.length < 8){
+            showNotice("Password must be at least 8 characters", true);
+            return;
+        }
+
+        if(password !== confirmPassword){
+            showNotice("Passwords do not match", true);
+            return;
+        }
+
+        try{
+            let response = await fetch("signup.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, email, password })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+                showNotice("✅ Account created! Redirecting to login...", false);
+                setTimeout(function(){
+                    window.location.href = "log in.html";
+                }, 1500);
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Something went wrong. Please try again.", true);
+        }
+    });
+</script>
+
+    </body>
+</html>

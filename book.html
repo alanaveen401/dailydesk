@@ -1,0 +1,546 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Book Tracker</title>
+        <style>
+             body{
+                background-color: #F8FAFC;
+                margin: 0;
+            }
+            .topp{
+            background-color: #4a77d4;
+        }
+
+        .header{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #4a77d4;
+            padding: 10px 20px;
+            color: white;
+        }
+
+        .cent{
+            flex: 1;
+            text-align: center;
+        }
+
+        .cent h1{
+            margin: 0;
+            font-size: 48px;
+           
+        }
+
+        .cent h4{
+            margin: 5px 0 0 0;
+            font-weight: normal;
+            color: #DBEAFE;
+            letter-spacing: 1px;
+        }
+        .login{
+            flex: 1;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .login-left-spacer{
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .log{
+            color: white;
+            text-decoration: none;
+            border: 1px solid white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+
+        .log:hover{
+            background: rgba(255,255,255,0.2);
+        }
+
+        nav{
+            background-color: #3f68be;
+        }
+
+        .navbar{
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 60px;
+            margin: 2;
+            padding: 16px;
+        }
+        .dd{
+            color: white;
+            text-decoration: none;
+        }
+        .navbar a{
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            padding: 9px 25px;
+            border-color: black;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+
+        .navbar a:hover{
+            
+            
+            background: rgba(255,255,255,0.2);
+        }
+        .title{
+            text-align:center;
+            font-size:36px;
+            color:#4a77d4;
+            margin-top:40px;
+            margin-bottom:5px;
+        }
+        .book{
+            background-color: white;
+            align-items: center;
+            justify-content: center;
+            width: 800px;
+            margin: 50px auto;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        .stats{
+            display:flex;
+            justify-content:center;
+            gap:50px;
+            font-size:20px;
+            font-weight:bold;
+            margin-bottom:30px;
+        }
+
+        .add-book{
+            text-align:center;
+            margin-bottom:20px;
+
+        }
+
+        .add-book button{
+            background:#4a77d4;
+            color:white;
+            border:none;
+            padding:12px 25px;
+            border-radius:10px;
+            cursor:pointer;
+            font-size:18px;
+            transition: 0.4s;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+
+        }
+        .add-book button:hover{
+            transform:scale(1.05);
+            background:#355FC0;
+        }
+
+        #bookForm{
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            width:300px;
+            margin:20px auto;
+        }
+
+        #bookForm input,
+        #bookForm select{
+            padding:10px;
+            border:1px solid #ccc;
+            border-radius:8px;
+        }
+
+        #bookForm button{
+            background:#4a77d4;
+            color:white;
+            border:none;
+            padding:10px;
+            border-radius:8px;
+            cursor:pointer;
+        }
+
+        #bookList{
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:16px;
+            margin-top:16px;
+        }
+
+        .book-card{
+            background:white;
+            border-radius:14px;
+            overflow:hidden;
+            border:1px solid #DBEAFE;
+            box-shadow:0 3px 12px rgba(74,119,212,0.10);
+            display:flex;
+            flex-direction:column;
+            transition:0.3s;
+        }
+
+        .book-card:hover{
+            transform:translateY(-5px);
+            box-shadow:0 12px 24px rgba(74,119,212,0.18);
+        }
+
+        .book-spine{
+            height:8px;
+            background:linear-gradient(90deg,#2563EB,#60A5FA);
+        }
+
+        .book-body{
+            padding:14px;
+            flex:1;
+            display:flex;
+            flex-direction:column;
+        }
+
+        .book-icon{
+            font-size:26px;
+            margin-bottom:8px;
+        }
+
+        .book-title-text{
+            font-size:14px;
+            font-weight:700;
+            color:#1E3A8A;
+            line-height:1.35;
+            margin-bottom:4px;
+        }
+
+        .author{
+            color:#64748B;
+            font-size:12px;
+            margin-bottom:10px;
+            flex:1;
+        }
+
+        .status{
+            display:inline-block;
+            padding:4px 12px;
+            border-radius:20px;
+            font-size:11px;
+            font-weight:700;
+            margin-bottom:8px;
+            align-self:flex-start;
+        }
+
+        .completed{background:#DCFCE7;color:#15803D;}
+        .reading{background:#DBEAFE;color:#1D4ED8;}
+
+        .mark-done-btn{
+            background:#EFF6FF;
+            color:#2563EB;
+            border:1px solid #BFDBFE;
+            padding:7px;
+            border-radius:8px;
+            font-size:12px;
+            font-weight:600;
+            cursor:pointer;
+            width:100%;
+            transition:0.25s;
+            margin-top:auto;
+        }
+
+        .mark-done-btn:hover{
+            background:#2563EB;
+            color:white;
+        }
+
+        .notice-banner{
+            display:none;
+            width:300px;
+            margin:0 auto 15px auto;
+            background:#EFF6FF;
+            color:#1D4ED8;
+            border:1px solid #BFDBFE;
+            border-radius:10px;
+            padding:12px 18px;
+            font-size:14px;
+            font-weight:600;
+            text-align:center;
+        }
+
+        .notice-banner.show{
+            display:block;
+        }
+
+        .notice-banner.warn{
+            background:#FEF2F2;
+            color:#B91C1C;
+            border-color:#FECACA;
+        }
+
+        </style>
+    </head>
+    <body>
+        <div class="topp">
+
+        <header class="header">
+
+            <div class="login-left-spacer"></div>
+
+            <div class="cent">
+                <a href="Home.html" class="dd"><h1>Daily Desk</h1></a>
+                <h4>Your Daily Productivity Hub</h4>
+            </div>
+
+            <div class="login">
+                <a href="log in.html" class="log">Login</a>
+            </div>
+
+        </header>
+
+        <nav>
+            <ul class="navbar">
+                <li><a href="Home.html">Home</a></li>
+                <li><a href="money.html"> Money </a></li>
+                <li><a href="todo.html"> Task </a></li>
+                <li><a href="book.html"> Book </a></li>
+                <li><a href="diary.html"> Diary </a></li>
+            </ul>
+        </nav>
+
+    </div>
+    <h2 class="title">Book Tracker</h2>
+    <p style="text-align:center;color:gray;font-style:italic;">
+        Read Today. Grow Tomorrow.
+    </p>
+
+    <div class="book">
+        <div id="noticeBanner" class="notice-banner"></div>
+        <div class="stats">
+            <p>📚 Total: <span id="total">0</span></p>
+            <p>📖 Reading: <span id="reading">0</span></p>
+            <p>✅ Completed: <span id="completed">0</span></p>
+        </div>
+
+        <div class="add-book">
+            <button onclick="showForm()">✦  Add Book</button>
+        </div>
+
+        <div id="bookForm" style="display:none;">
+            <input type="text" id="bookName" placeholder="Book Name">
+
+            <input type="text" id="authorName" placeholder="Author Name">
+
+            <select id="status">
+                <option value="reading" class="reading">📖 Reading</option>
+                <option value="completed" class="completed">✅ Completed</option>
+            </select>
+
+            <button onclick="addBook()">Save</button>
+        </div>
+
+        <div id="bookList"></div>
+
+
+    </div>
+
+    <script>
+
+    let total = 0;
+    let reading = 0;
+    let completed = 0;
+
+    let loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+    function showNotice(message, isWarning){
+        let banner = document.getElementById("noticeBanner");
+        banner.textContent = message;
+        banner.classList.add("show");
+
+        if(isWarning){
+            banner.classList.add("warn");
+        }
+        else{
+            banner.classList.remove("warn");
+        }
+
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(function(){
+            banner.classList.remove("show");
+        }, 3500);
+    }
+
+    function showForm(){
+        let form = document.getElementById("bookForm");
+
+        if(form.style.display === "none"){
+            form.style.display = "flex";
+        }
+        else{
+            form.style.display = "none";
+        }
+    }
+
+    function buildBookCard(bookId, bookName, authorName, status){
+        let spineColors = ['#2563EB','#7C3AED','#0891B2','#D97706','#DC2626','#059669','#DB2777','#4F46E5'];
+        let card = document.createElement("div");
+        card.className = "book-card";
+        card.dataset.id = bookId;
+
+        let statusText = status === "Reading" ? "📖 Reading" : "✅ Completed";
+        let statusClass = status === "Reading" ? "reading" : "completed";
+        let spineColor = status === "Completed" ? "#059669" : spineColors[Math.floor(Math.random()*spineColors.length)];
+
+        let spine = document.createElement("div");
+        spine.className = "book-spine";
+        spine.style.background = spineColor;
+        card.appendChild(spine);
+
+        let body = document.createElement("div");
+        body.className = "book-body";
+        body.innerHTML = '<div class="book-icon">📖</div>'
+            + '<div class="book-title-text">' + bookName + '</div>'
+            + '<div class="author">✍️ ' + authorName + '</div>'
+            + '<span class="status ' + statusClass + '">' + statusText + '</span>';
+        card.appendChild(body);
+
+        if(status === "Reading"){
+            let doneBtn = document.createElement("button");
+            doneBtn.className = "mark-done-btn";
+            doneBtn.innerText = "Mark as Completed";
+            doneBtn.onclick = async function(){
+                try{
+                    let response = await fetch("book.php", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ action: "complete", bookId: card.dataset.id })
+                    });
+                    let result = await response.json();
+                    if(result.success){
+                        let s = card.querySelector(".status");
+                        s.textContent = "✅ Completed";
+                        s.classList.remove("reading");
+                        s.classList.add("completed");
+                        spine.style.background = "#059669";
+                        reading--; completed++;
+                        document.getElementById("reading").textContent = reading;
+                        document.getElementById("completed").textContent = completed;
+                        doneBtn.remove();
+                    } else { showNotice(result.message, true); }
+                } catch(e){ showNotice("Could not update book.", true); }
+            };
+            body.appendChild(doneBtn);
+        }
+        return card;
+    }
+
+    async function loadBooks(){
+
+        if(!loggedInUser){
+            return;
+        }
+
+        try{
+            let response = await fetch("book.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get", userId: loggedInUser.id })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+
+                let bookList = document.getElementById("bookList");
+                bookList.innerHTML = "";
+
+                total = 0;
+                reading = 0;
+                completed = 0;
+
+                result.books.forEach(function(book){
+                    let card = buildBookCard(book.id, book.book_name, book.author_name, book.status);
+                    bookList.appendChild(card);
+
+                    total++;
+                    if(book.status === "Reading"){
+                        reading++;
+                    }
+                    else{
+                        completed++;
+                    }
+                });
+
+                document.getElementById("total").textContent = total;
+                document.getElementById("reading").textContent = reading;
+                document.getElementById("completed").textContent = completed;
+            }
+        }
+        catch(error){
+            showNotice("Could not load books.", true);
+        }
+    }
+
+    async function addBook(){
+
+        if(!loggedInUser){
+            showNotice("Please log in to add books", true);
+            return;
+        }
+
+        let bookName = document.getElementById("bookName").value.trim();
+        let authorName = document.getElementById("authorName").value.trim();
+        let status = document.getElementById("status").value;
+
+        if(bookName === "" || authorName === ""){
+            showNotice("Please fill all fields", true);
+            return;
+        }
+
+        let statusForDB = status === "reading" ? "Reading" : "Completed";
+
+        try{
+            let response = await fetch("book.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "add", userId: loggedInUser.id, bookName, authorName, status: statusForDB })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+
+                let card = buildBookCard(result.bookId, bookName, authorName, statusForDB);
+                document.getElementById("bookList").appendChild(card);
+
+                total++;
+                if(statusForDB === "Reading"){
+                    reading++;
+                }
+                else{
+                    completed++;
+                }
+
+                document.getElementById("total").textContent = total;
+                document.getElementById("reading").textContent = reading;
+                document.getElementById("completed").textContent = completed;
+
+                document.getElementById("bookName").value = "";
+                document.getElementById("authorName").value = "";
+                document.getElementById("bookForm").style.display = "none";
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Could not add book. Please try again.", true);
+        }
+    }
+
+    loadBooks();
+
+</script>
+<script src="auth-nav.js"></script>
+
+</body>
+</html>

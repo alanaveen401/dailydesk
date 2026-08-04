@@ -1,0 +1,213 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Log in</title>
+        <style>
+            body{
+                margin: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                background-color: rgb(210, 222, 232);
+                font-family: Georgia, serif;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .log{
+                text-align: center;
+                width: 380px;
+                background-color: white;
+                padding: 30px;
+                border-radius: 15px;
+                box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
+                position: relative;
+            }
+
+            .log h1{
+                font-size: 40px;
+                color: #4a77d4;
+                margin-bottom: 5px;
+            }
+
+            .log h3{
+                margin-bottom: 8px;
+            }
+
+            .log p{
+                color: #666;
+            }
+
+            .log input{
+                width: 100%;
+                padding: 12px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                box-sizing: border-box;
+            }
+            .log label{
+                display:block;
+                text-align:left;
+                margin-top:15px;
+                margin-bottom:5px;
+                font-weight:bold;
+            }
+            .in{
+                margin-top: 20px;
+                width: 100%;
+                padding: 12px;
+                background-color: #4a77d4;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-size: 16px;
+                cursor: pointer;
+            }
+
+            .in:hover{
+                background-color: #3d65ba;
+            }
+
+            .log a{
+                text-decoration: none;
+                color: #4a77d4;
+            }
+
+            .bg-icon{
+                position: absolute;
+                font-size: 90px;
+                opacity: 0.08;
+                user-select: none;
+            }
+
+            .book{
+                top: 10%;
+                left: 12%;
+            }
+
+            .money{
+                top: 20%;
+                right: 12%;
+            }
+
+            .todo{
+                bottom: 18%;
+                left: 15%;
+            }
+
+            .diary{
+                bottom: 12%;
+                right: 15%;
+            }
+
+            .notice-banner{
+                display:none;
+                margin-top:15px;
+                background:#EFF6FF;
+                color:#1D4ED8;
+                border:1px solid #BFDBFE;
+                border-radius:10px;
+                padding:10px 15px;
+                font-size:14px;
+                font-weight:600;
+            }
+
+            .notice-banner.show{
+                display:block;
+            }
+
+            .notice-banner.warn{
+                background:#FEF2F2;
+                color:#B91C1C;
+                border-color:#FECACA;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="bg-icon book">🕮</div>
+<div class="bg-icon money">$</div>
+<div class="bg-icon todo">☑</div>
+<div class="bg-icon diary">✎</div>
+
+<div class="log">
+
+    <h1><a href="Home.html">DailyDesk</a></h1>
+
+    <h3>Welcome Back!</h3>
+
+    <p>Log in to continue your journey</p>
+
+    <div id="noticeBanner" class="notice-banner"></div>
+
+    <form id="loginForm">
+
+        <label>Username </label>
+        <input type="text" id="username" placeholder="Enter your username" required>
+
+        <label>Password </label>
+        <input type="password" id="password" placeholder="Enter your password" required>
+
+        <button class="in" type="submit">Login</button>
+
+    </form>
+
+    <p><a href="forgot.html">Forgot Password?</a></p>
+
+    <hr>
+
+    <p>
+        New here?
+        <a href="create ac.html">Create Account </a>
+    </p>
+
+</div>
+
+<script>
+    function showNotice(message, isWarning){
+        let banner = document.getElementById("noticeBanner");
+        banner.textContent = message;
+        banner.classList.add("show");
+
+        if(isWarning){
+            banner.classList.add("warn");
+        }
+        else{
+            banner.classList.remove("warn");
+        }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e){
+        e.preventDefault();
+
+        let username = document.getElementById("username").value.trim();
+        let password = document.getElementById("password").value;
+
+        try{
+            let response = await fetch("login.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+                localStorage.setItem("loggedInUser", JSON.stringify(result.user));
+                localStorage.setItem("justLoggedIn", "true");
+                showNotice("✅ Login successful! Redirecting...", false);
+                setTimeout(function(){
+                    window.location.href = "Home.html";
+                }, 1000);
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Something went wrong. Please try again.", true);
+        }
+    });
+</script>
+    </body>
+</html>

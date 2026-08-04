@@ -1,0 +1,569 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Personal Diary</title>
+        <style>
+                 body{
+                background-color: #F8FAFC;
+                margin: 0;
+            }
+            /* ── HEADER (unified Home.html style) ── */
+        .topp{ background:linear-gradient(135deg,#1E3A8A,#4a77d4); }
+
+        .header{
+            display:flex; justify-content:space-between; align-items:center;
+            padding:14px 24px; color:white;
+        }
+        .login-left-spacer{ flex:1; min-width:80px; }
+        .cent{ flex:1; text-align:center; }
+        .cent h1{ margin:0; font-size:44px; font-weight:700; letter-spacing:-0.5px; }
+        .cent h4{ margin:4px 0 0 0; font-weight:400; color:#BFDBFE; font-size:13px; letter-spacing:1px; }
+        .login{ flex:1; min-width:80px; text-align:right; }
+        .log{ color:white; text-decoration:none; border:1.5px solid rgba(255,255,255,0.6); padding:8px 18px; border-radius:20px; transition:0.2s; font-size:14px; }
+        .log:hover{ background:rgba(255,255,255,0.2); }
+        .dd{ color:white; text-decoration:none; }
+
+        /* ── NAVBAR ── */
+        nav{ background:rgba(255,255,255,0.12); backdrop-filter:blur(8px); border-top:1px solid rgba(255,255,255,0.15); }
+        .navbar{ display:flex; justify-content:center; list-style:none; gap:6px; margin:0; padding:10px 16px; }
+        .navbar a{
+            text-decoration:none; color:rgba(255,255,255,0.9);
+            font-weight:500; padding:8px 20px; border-radius:20px;
+            transition:0.2s; font-size:14px; display:flex; align-items:center; gap:6px;
+        }
+        .navbar a:hover{ background:rgba(255,255,255,0.2); color:white; }
+        .navbar a.active-nav{ background:rgba(255,255,255,0.25); color:white; font-weight:700; }
+        .title{
+            text-align:center;
+            font-size:36px;
+            color:#4a77d4;
+            margin-top:40px;
+            margin-bottom:5px;
+        }
+        .diary{
+            background-color: white;
+            align-items: center;
+            justify-content: center;
+            width: 800px;
+            margin: 50px auto;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        .stats{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:10px;
+            font-size:22px;
+            font-weight:bold;
+            color:#1E3A8A;
+            margin-bottom:25px;
+        }
+        .diary button{
+            background:#4a77d4;
+            color:white;
+            border:none;
+            padding:12px 25px;
+            border-radius:10px;
+            cursor:pointer;
+            font-size:18px;
+            transition: 0.4s;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        #diaryE{
+                display:flex;
+                flex-direction:column;
+                gap:12px;
+                width:500px;
+                margin:20px auto;
+            }
+
+            #diaryE input,
+            #diaryE select,
+            #diaryE textarea{
+                padding:12px;
+                border:1px solid #d1d5db;
+                border-radius:10px;
+                font-size:15px;
+            }
+
+            #diaryE textarea{
+                resize:none;
+            }
+           .diary-card{
+                background:white;
+                border:1px solid #DBEAFE;
+                border-left:6px solid #4a77d4;
+                padding:22px 25px;
+                margin-top:15px;
+                border-radius:14px;
+                box-shadow:0 2px 8px rgba(74,119,212,0.08);
+                transition:0.3s;
+            }
+
+            .diary-card:hover{
+                transform:translateY(-4px);
+                box-shadow:0 12px 24px rgba(74,119,212,0.15);
+                border-left-color:#2563EB;
+            }
+
+            .entry-top{
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+            }
+
+            .entry-date{
+                color:#1E3A8A;
+                font-weight:700;
+                font-size:17px;
+            }
+
+            .entry-mood{
+                background:#EFF6FF;
+                color:#2563EB;
+                border:1px solid #BFDBFE;
+                padding:5px 14px;
+                border-radius:20px;
+                font-size:14px;
+                font-weight:600;
+            }
+
+            .entry-text{
+                margin-top:14px;
+                color:#334155;
+                line-height:1.7;
+                font-size:15px;
+            } 
+            .read-btn{
+                margin-top:14px;
+                background:#EFF6FF;
+                color:#2563EB;
+                border:1px solid #BFDBFE;
+                padding:8px 16px;
+                border-radius:20px;
+                cursor:pointer;
+                font-size:14px;
+                font-weight:600;
+                transition:0.25s;
+            }
+
+            .read-btn:hover{
+                background:#2563EB;
+                color:white;
+                border-color:#2563EB;
+            }
+
+            /* Inline notice banner - replaces alert() for warnings */
+            .notice-banner{
+                display:none;
+                width:500px;
+                margin:15px auto 0 auto;
+                background:#EFF6FF;
+                color:#1D4ED8;
+                border:1px solid #BFDBFE;
+                border-radius:10px;
+                padding:12px 18px;
+                font-size:14px;
+                font-weight:600;
+                text-align:center;
+            }
+
+            .notice-banner.show{
+                display:block;
+            }
+
+            .notice-banner.warn{
+                background:#FEF2F2;
+                color:#B91C1C;
+                border-color:#FECACA;
+            }
+
+            /* Modal popup - replaces alert() for Read More */
+            .modal-overlay{
+                display:none;
+                position:fixed;
+                top:0;
+                left:0;
+                width:100%;
+                height:100%;
+                background:rgba(30,58,138,0.45);
+                z-index:2000;
+                justify-content:center;
+                align-items:center;
+            }
+
+            .modal-overlay.show{
+                display:flex;
+            }
+
+            .modal-box{
+                background:white;
+                width:550px;
+                max-height:70vh;
+                overflow-y:auto;
+                border-radius:16px;
+                padding:30px;
+                box-shadow:0 15px 40px rgba(0,0,0,0.25);
+            }
+
+            .modal-box .entry-date{
+                font-size:20px;
+            }
+
+            .modal-box .entry-text{
+                font-size:16px;
+                white-space:pre-wrap;
+            }
+
+            .modal-close{
+                margin-top:20px;
+                background:#4a77d4;
+                color:white;
+                border:none;
+                padding:10px 22px;
+                border-radius:10px;
+                cursor:pointer;
+                font-weight:600;
+            }
+
+            .modal-close:hover{
+                background:#355FC0;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="topp">
+
+        <header class="header">
+
+            <div class="login-left-spacer"></div>
+
+            <div class="cent">
+                <a href="Home.html" class="dd"><h1>Daily Desk</h1></a>
+                <h4>Your Daily Productivity Hub</h4>
+            </div>
+
+            <div class="login">
+                <a href="log in.html" class="log">Login</a>
+            </div>
+
+        </header>
+
+        <nav>
+            <ul class="navbar">
+                <li><a href="Home.html">🏠 Home</a></li>
+                <li><a href="money.html">💰 Money</a></li>
+                <li><a href="todo.html">✅ Task</a></li>
+                <li><a href="book.html">📚 Book</a></li>
+                <li><a href="diary.html" class="active-nav">📔 Diary</a></li>
+            </ul>
+        </nav>
+        <!-- features to add later -- search,mood statistics,delete entry, and calender view , user selects a date then it will open that day entry  -->
+    </div>
+    <h2 class="title">Personal diary</h2>
+    <p style="text-align:center;color:gray;font-style:italic;">
+        Every day has a story worth remembering.
+    </p>
+
+    <div class="diary">
+        <div class="stats">
+            <p>📔 Total Entries:
+            <span id="total">0</span></p>
+        </div>
+
+        <div style="text-align:center;">
+            <button onclick="show()">📔 New Entry</button>
+        </div>
+
+        <div id="noticeBanner" class="notice-banner"></div>
+
+        <div id="diaryE" style="display: none;">
+            
+            
+
+            <p style="font-weight:bold;">😊 Mood</p>
+            <select id="mood">
+                <option>😀 Great</option>
+                <option>🙂 Good</option>
+                <option>😐 Normal</option>
+                <option>😔 Bad</option>
+            </select>
+
+            <p style="font-weight:bold;">📝 Today's Entry</p>
+            <textarea rows="10"> </textarea>
+            <button onclick="Add()">💾 Save Entry</button>
+        </div>
+
+        <div style="text-align:center;margin:10px 0;">
+            <button onclick="openCalendar()" style="background:#EFF6FF;color:#2563EB;border:1.5px solid #BFDBFE;padding:10px 22px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:600;transition:0.2s;">📅 Open Calendar</button>
+        </div>
+
+        <div id="diarylist"></div>
+    </div>
+
+    <!-- Read Entry Modal with Prev/Next -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <button id="prevEntryBtn" onclick="navigateEntry(-1)" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">‹ Prev</button>
+                <div style="text-align:center;">
+                    <div class="entry-date" id="modalDate"></div>
+                    <div id="modalTime" style="font-size:12px;color:#94A3B8;margin-top:2px;"></div>
+                </div>
+                <button id="nextEntryBtn" onclick="navigateEntry(1)" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">Next ›</button>
+            </div>
+            <div class="entry-top">
+                <div class="entry-mood" id="modalMood"></div>
+                <div id="modalEntryNum" style="font-size:12px;color:#94A3B8;"></div>
+            </div>
+            <div class="entry-text" id="modalText"></div>
+            <button class="modal-close" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Calendar Modal -->
+    <div id="calendarOverlay" style="display:none;position:fixed;inset:0;background:rgba(30,58,138,0.45);z-index:3000;justify-content:center;align-items:center;">
+        <div style="background:white;border-radius:18px;padding:24px;width:360px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <button onclick="calPrev()" style="background:#EFF6FF;color:#2563EB;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;font-weight:700;">‹</button>
+                <h3 id="calMonthLabel" style="color:#1E3A8A;font-size:17px;font-weight:700;margin:0;"></h3>
+                <button onclick="calNext()" style="background:#EFF6FF;color:#2563EB;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;font-weight:700;">›</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;">
+                <span style="text-align:center;font-size:11px;font-weight:700;color:#64748B;padding:4px 0;">Su</span>
+                <span style="text-align:center;font-size:11px;font-weight:700;color:#64748B;padding:4px 0;">Mo</span>
+                <span style="text-align:center;font-size:11px;font-weight:700;color:#64748B;padding:4px 0;">Tu</span>
+                <span style="text-align:center;font-size:11px;font-weight:700;color:#64748B;padding:4px 0;">We</span>
+                <span style="text-align:center;font-size:11px;font-weight:700;color:#64748B;padding:4px 0;">Th</span>
+                <span style="text-align:center;font-size:11px;font-weight:700;color:#64748B;padding:4px 0;">Fr</span>
+                <span style="text-align:center;font-size:11px;font-weight:700;color:#64748B;padding:4px 0;">Sa</span>
+            </div>
+            <div id="calDays" data-month="" data-year="" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px;"></div>
+            <div id="calResult" style="margin-top:8px;"></div>
+            <button onclick="closeCalendar()" style="width:100%;margin-top:14px;padding:11px;background:#4a77d4;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;">Close</button>
+        </div>
+    </div>
+
+    <script>
+    let total = 0;
+    let allEntries = [];
+    let currentEntryIndex = 0;
+    let calendarEntries = {};
+
+    let loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+    function showNotice(message, isWarning){
+        let banner = document.getElementById("noticeBanner");
+        banner.textContent = message;
+        banner.classList.add("show");
+        if(isWarning){ banner.classList.add("warn"); } else{ banner.classList.remove("warn"); }
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(function(){ banner.classList.remove("show"); }, 3500);
+    }
+
+    function show(){
+        let hour = new Date().getHours();
+        if(hour < 18){ showNotice("📔 Diary opens after 6 PM.", true); return; }
+        let form = document.getElementById("diaryE");
+        form.style.display = form.style.display === "none" ? "flex" : "none";
+    }
+
+    function getMoodClass(mood){
+        if(mood.includes("Great")) return "mood-great";
+        if(mood.includes("Good")) return "mood-good";
+        if(mood.includes("Bad")) return "mood-bad";
+        return "mood-normal";
+    }
+
+    function buildDiaryCard(entry, index){
+        let preview = entry.entry_text.length > 120 ? entry.entry_text.substring(0,120) + "..." : entry.entry_text;
+        let moodClass = getMoodClass(entry.mood);
+        let card = document.createElement("div");
+        card.className = "diary-card";
+        card.innerHTML = `
+            <div class="entry-top">
+                <div class="entry-date">📅 ${entry.entry_date}${entry.entry_time ? ' · ' + entry.entry_time : ''}</div>
+                <div class="entry-mood ${moodClass}">${entry.mood}</div>
+            </div>
+            <div class="entry-text">${preview}</div>
+            <button class="read-btn" onclick="openEntry(${index})">📖 Read More</button>
+        `;
+        return card;
+    }
+
+    function openEntry(index){
+        currentEntryIndex = index;
+        renderModal();
+        document.getElementById("modalOverlay").classList.add("show");
+    }
+
+    function renderModal(){
+        let entry = allEntries[currentEntryIndex];
+        if(!entry) return;
+        document.getElementById("modalDate").textContent = "📅 " + entry.entry_date;
+        document.getElementById("modalTime").textContent = entry.entry_time ? "🕐 " + entry.entry_time : "";
+        document.getElementById("modalMood").textContent = entry.mood;
+        document.getElementById("modalMood").className = "entry-mood " + getMoodClass(entry.mood);
+        document.getElementById("modalText").textContent = entry.entry_text;
+        document.getElementById("modalEntryNum").textContent = (currentEntryIndex+1) + " / " + allEntries.length;
+
+        let prevBtn = document.getElementById("prevEntryBtn");
+        let nextBtn = document.getElementById("nextEntryBtn");
+        let isFirst = currentEntryIndex === 0;
+        let isLast = currentEntryIndex === allEntries.length - 1;
+
+        prevBtn.disabled = isFirst;
+        prevBtn.style.opacity = isFirst ? "0.3" : "1";
+        prevBtn.style.cursor = isFirst ? "not-allowed" : "pointer";
+        prevBtn.style.pointerEvents = isFirst ? "none" : "auto";
+
+        nextBtn.disabled = isLast;
+        nextBtn.style.opacity = isLast ? "0.3" : "1";
+        nextBtn.style.cursor = isLast ? "not-allowed" : "pointer";
+        nextBtn.style.pointerEvents = isLast ? "none" : "auto";
+    }
+
+    function navigateEntry(dir){
+        let newIdx = currentEntryIndex + dir;
+        if(newIdx < 0 || newIdx >= allEntries.length) return;
+        currentEntryIndex = newIdx;
+        renderModal();
+    }
+
+    function closeModal(){
+        document.getElementById("modalOverlay").classList.remove("show");
+    }
+
+    async function loadEntries(){
+        if(!loggedInUser){ return; }
+        try{
+            let response = await fetch("diary.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get", userId: loggedInUser.id })
+            });
+            let result = await response.json();
+            if(result.success){
+                let diaryList = document.getElementById("diarylist");
+                diaryList.innerHTML = "";
+                total = result.entries.length;
+                document.getElementById("total").textContent = total;
+                allEntries = result.entries;
+                calendarEntries = {};
+                result.entries.forEach(function(entry, index){
+                    calendarEntries[entry.entry_date] = index;
+                    let card = buildDiaryCard(entry, index);
+                    diaryList.appendChild(card);
+                });
+            }
+        }
+        catch(error){ showNotice("Could not load diary entries.", true); }
+    }
+
+    async function Add(){
+        if(!loggedInUser){ showNotice("Please log in to write diary", true); return; }
+        let text = document.querySelector("#diaryE textarea").value.trim();
+        let mood = document.getElementById("mood").value;
+        if(text === ""){ showNotice("Please write something before saving.", true); return; }
+        try{
+            let response = await fetch("diary.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "add", userId: loggedInUser.id, mood, entryText: text })
+            });
+            let result = await response.json();
+            if(result.success){
+                total++;
+                document.getElementById("total").textContent = total;
+                let newEntry = { entry_date: result.entryDate, mood, entry_text: text, entry_time: result.entryTime || "" };
+                allEntries.unshift(newEntry);
+                calendarEntries[result.entryDate] = 0;
+                let card = buildDiaryCard(newEntry, 0);
+                document.getElementById("diarylist").prepend(card);
+                document.querySelector("#diaryE textarea").value = "";
+                document.getElementById("diaryE").style.display = "none";
+                showNotice("✅ Diary entry saved successfully.", false);
+            }
+            else{ showNotice(result.message, true); }
+        }
+        catch(error){ showNotice("Could not save diary entry. Please try again.", true); }
+    }
+
+    // ── CALENDAR ──
+    function openCalendar(){
+        buildCalendar(new Date());
+        document.getElementById("calendarOverlay").style.display = "flex";
+    }
+
+    function closeCalendar(){
+        document.getElementById("calendarOverlay").style.display = "none";
+    }
+
+    function buildCalendar(date){
+        let month = date.getMonth();
+        let year = date.getFullYear();
+        document.getElementById("calMonthLabel").textContent =
+            date.toLocaleString('default',{month:'long'}) + " " + year;
+        let grid = document.getElementById("calDays");
+        grid.dataset.month = month;
+        grid.dataset.year = year;
+        grid.innerHTML = "";
+        let firstDay = new Date(year, month, 1).getDay();
+        let daysInMonth = new Date(year, month+1, 0).getDate();
+        for(let i=0;i<firstDay;i++){
+            let blank = document.createElement("div"); grid.appendChild(blank);
+        }
+        for(let d=1;d<=daysInMonth;d++){
+            let cell = document.createElement("div");
+            cell.style.cssText = "text-align:center;padding:8px 4px;border-radius:8px;font-size:13px;cursor:pointer;transition:0.2s;color:#334155;";
+            cell.textContent = d;
+            let dateStr = year+"-"+(month+1).toString().padStart(2,'0')+"-"+d.toString().padStart(2,'0');
+            let hasEntry = calendarEntries.hasOwnProperty(dateStr);
+            if(hasEntry){ cell.style.background="#DBEAFE"; cell.style.color="#1D4ED8"; cell.style.fontWeight="700"; }
+            let today = new Date();
+            if(d===today.getDate()&&month===today.getMonth()&&year===today.getFullYear()){
+                cell.style.border="2px solid #2563EB"; cell.style.fontWeight="700";
+            }
+            cell.onclick = function(){ selectCalendarDate(dateStr, d, month, year, hasEntry); };
+            cell.onmouseover = function(){ if(!hasEntry) this.style.background="#EFF6FF"; };
+            cell.onmouseout = function(){ if(!hasEntry) this.style.background=""; };
+            grid.appendChild(cell);
+        }
+    }
+
+    function selectCalendarDate(dateStr, d, month, year, hasEntry){
+        let result = document.getElementById("calResult");
+        let displayDate = d+"/"+(month+1)+"/"+year;
+        if(hasEntry){
+            // open that day's entry straight away -- no extra click needed
+            let idx = calendarEntries[dateStr];
+            result.innerHTML = "";
+            closeCalendar();
+            openEntry(idx);
+        } else {
+            let now = new Date(); let sel = new Date(year, month, d);
+            let msg = sel > now ? "No entry for this future date." : "No diary entry found for "+displayDate+".";
+            result.innerHTML = '<div style="text-align:center;color:#94A3B8;padding:16px;font-style:italic;background:#F8FAFC;border-radius:10px;">📭 '+msg+'</div>';
+        }
+    }
+
+    function calPrev(){
+        let g = document.getElementById("calDays");
+        buildCalendar(new Date(parseInt(g.dataset.year), parseInt(g.dataset.month)-1, 1));
+    }
+
+    function calNext(){
+        let g = document.getElementById("calDays");
+        buildCalendar(new Date(parseInt(g.dataset.year), parseInt(g.dataset.month)+1, 1));
+    }
+
+    loadEntries();
+</script>
+<script src="auth-nav.js"></script>
+<script src="Extera.js"></script>
+
+</body>
+</html>

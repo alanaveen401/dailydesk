@@ -1,0 +1,816 @@
+<html>
+    <head>
+         <meta charset="UTF-8">
+        <title>Money Tracker</title>
+        <style>
+        body{
+            background-color:#F8FAFC;
+            margin:0;
+        }
+
+        /* ── HEADER (unified Home.html style) ── */
+        .topp{ background:linear-gradient(135deg,#1E3A8A,#4a77d4); }
+
+        .header{
+            display:flex; justify-content:space-between; align-items:center;
+            padding:14px 24px; color:white;
+        }
+        .login-left-spacer{ flex:1; min-width:80px; }
+        .cent{ flex:1; text-align:center; }
+        .cent h1{ margin:0; font-size:44px; font-weight:700; letter-spacing:-0.5px; }
+        .cent h4{ margin:4px 0 0 0; font-weight:400; color:#BFDBFE; font-size:13px; letter-spacing:1px; }
+        .login{ flex:1; min-width:80px; text-align:right; }
+        .log{ color:white; text-decoration:none; border:1.5px solid rgba(255,255,255,0.6); padding:8px 18px; border-radius:20px; transition:0.2s; font-size:14px; }
+        .log:hover{ background:rgba(255,255,255,0.2); }
+        .dd{ color:white; text-decoration:none; }
+
+        /* ── NAVBAR ── */
+        nav{ background:rgba(255,255,255,0.12); backdrop-filter:blur(8px); border-top:1px solid rgba(255,255,255,0.15); }
+        .navbar{ display:flex; justify-content:center; list-style:none; gap:6px; margin:0; padding:10px 16px; }
+        .navbar a{
+            text-decoration:none; color:rgba(255,255,255,0.9);
+            font-weight:500; padding:8px 20px; border-radius:20px;
+            transition:0.2s; font-size:14px; display:flex; align-items:center; gap:6px;
+        }
+        .navbar a:hover{ background:rgba(255,255,255,0.2); color:white; }
+        .navbar a.active-nav{ background:rgba(255,255,255,0.25); color:white; font-weight:700; }
+        .pms{
+            justify-content: center;
+            display:flex;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            
+
+        }
+        .title{
+            text-align:center;
+            font-size:36px;
+            color:#4a77d4;
+            margin-top:40px;
+            margin-bottom:5px;
+        }
+
+        .subtitle{
+            text-align:center;
+            color:#6B7280;
+            font-style:italic;
+            margin-bottom:30px;
+        }
+
+        .tracker-card{
+            width:700px;
+            margin:auto;
+            background:white;
+            padding:30px;
+            border-radius:15px;
+            box-shadow:0px 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .row{
+            display:flex;
+            gap:10px;
+            margin-top:15px;
+            justify-content:center;
+        }
+
+        .row input{
+            padding:12px;
+            border:1px solid #CBD5E1;
+            border-radius:8px;
+            font-size:16px;
+        }
+
+        .row button,
+        .row input[type="button"]{
+            background:#4a77d4;
+            color:white;
+            border:none;
+            padding:12px 18px;
+            border-radius:8px;
+            cursor:pointer;
+        }
+
+        .row button:hover,
+        .row input[type="button"]:hover{
+            background:#3d65ba;
+        }
+
+        .balance-title{
+            text-align:center;
+            color:#1F2937;
+            margin-bottom:15px;
+        }
+
+        /* Balance display box - read only, no typing allowed */
+        .balance-display{
+            text-align:center;
+            font-size:42px;
+            font-weight:700;
+            color:#15803D;
+            background:#F0FDF4;
+            border:2px solid #BBF7D0;
+            border-radius:12px;
+            padding:15px;
+            margin:0 auto 10px auto;
+            width:280px;
+        }
+
+        .balance-display span{
+            font-size:28px;
+            color:#15803D;
+        }
+
+        .expense-heading{
+            color:#4a77d4;
+            margin-top:25px;
+        }
+
+        .expense-heading-row{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-top:25px;
+        }
+
+        .expense-heading-row .expense-heading{
+            margin-top:0;
+        }
+
+        .delete-all-btn{
+            background:#FEE2E2;
+            color:#DC2626;
+            border:1px solid #FCA5A5;
+            padding:8px 14px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:14px;
+            font-weight:600;
+            transition:0.2s;
+        }
+
+        .delete-all-btn:hover{
+            background:#DC2626;
+            color:white;
+        }
+
+        /* Custom confirmation modal */
+        .confirm-overlay{
+            display:none;
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background:rgba(0,0,0,0.45);
+            z-index:2000;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .confirm-overlay.show{
+            display:flex;
+        }
+
+        .confirm-box{
+            background:white;
+            padding:30px;
+            border-radius:15px;
+            text-align:center;
+            width:320px;
+            box-shadow:0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .confirm-box p{
+            font-size:17px;
+            color:#1F2937;
+            margin-bottom:20px;
+            font-weight:600;
+        }
+
+        .confirm-buttons{
+            display:flex;
+            justify-content:center;
+            gap:15px;
+        }
+
+        .confirm-yes,
+        .confirm-no{
+            padding:10px 25px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:15px;
+            font-weight:600;
+        }
+
+        .confirm-yes{
+            background:#DC2626;
+            color:white;
+        }
+
+        .confirm-yes:hover{
+            background:#B91C1C;
+        }
+
+        .confirm-no{
+            background:#E5E7EB;
+            color:#1F2937;
+        }
+
+        .confirm-no:hover{
+            background:#D1D5DB;
+        }
+
+        .notice-banner{
+            display:none;
+            width:400px;
+            margin:0 auto 15px auto;
+            background:#EFF6FF;
+            color:#1D4ED8;
+            border:1px solid #BFDBFE;
+            border-radius:10px;
+            padding:12px 18px;
+            font-size:14px;
+            font-weight:600;
+            text-align:center;
+        }
+
+        .notice-banner.show{
+            display:block;
+        }
+
+        .notice-banner.warn{
+            background:#FEF2F2;
+            color:#B91C1C;
+            border-color:#FECACA;
+        }
+
+        /* Table styling for expenses */
+        .expense-table-wrap{
+            margin-top:15px;
+            border-radius:14px;
+            overflow:hidden;
+            border:1px solid #E2E8F0;
+            box-shadow:0 4px 16px rgba(30,58,138,0.08);
+        }
+
+        table.expense-table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+        }
+
+        table.expense-table thead{
+            background:linear-gradient(135deg,#1E3A8A,#4a77d4);
+            color:white;
+        }
+
+        table.expense-table th{
+            text-align:left;
+            padding:13px 18px;
+            font-size:12.5px;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:0.6px;
+        }
+
+        table.expense-table th:first-child{
+            width:44px;
+            text-align:center;
+        }
+
+        table.expense-table th:last-child,
+        table.expense-table td:last-child{
+            text-align:right;
+        }
+
+        table.expense-table td{
+            padding:13px 18px;
+            border-bottom:1px solid #F1F5F9;
+            font-size:14.5px;
+            color:#334155;
+            vertical-align:middle;
+        }
+
+        table.expense-table tbody tr:nth-child(even){
+            background:#F8FAFC;
+        }
+
+        table.expense-table tbody tr{
+            transition:background 0.15s;
+        }
+
+        table.expense-table tbody tr:hover{
+            background:#EFF6FF;
+        }
+
+        table.expense-table tbody tr:last-child td{
+            border-bottom:none;
+        }
+
+        .row-num{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            width:24px;
+            height:24px;
+            border-radius:50%;
+            background:#DBEAFE;
+            color:#1D4ED8;
+            font-size:11.5px;
+            font-weight:700;
+        }
+
+        .expense-name-cell{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            font-weight:600;
+            color:#1E293B;
+        }
+
+        .expense-name-cell .exp-icon{
+            width:30px;
+            height:30px;
+            border-radius:9px;
+            background:#EFF6FF;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:15px;
+            flex-shrink:0;
+        }
+
+        .amount-cell{
+            font-weight:700;
+            color:#B91C1C;
+        }
+
+        .amount-pill{
+            display:inline-block;
+            background:#FEF2F2;
+            border:1px solid #FECACA;
+            padding:5px 12px;
+            border-radius:20px;
+            font-size:13.5px;
+        }
+
+        #empty-msg{
+            text-align:center;
+            color:#94A3B8;
+            padding:20px;
+            margin:0;
+        }
+
+        .savings-tab{
+            position:fixed;
+            left:-180px;
+            top:200px;
+
+            width:170px;
+            padding:20px;
+
+            background:#F8FAFC;
+            color:white;
+
+            border-radius:0 15px 15px 0;
+
+            transition:0.4s;
+            z-index:1000;
+        }
+
+        .savings-tab:hover{
+            left:0;
+            background:#4a77d4;
+        }
+        .savings-tab h3{
+            margin-top:0;
+        }
+
+        .savings-tab p{
+            font-size:22px;
+            font-weight:bold;
+        }
+
+        .savings-btn-row{
+            display:flex;
+            gap:6px;
+        }
+
+        .savings-tab button{
+            background:white;
+            color:#4a77d4;
+            border:none;
+            padding:8px 12px;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:bold;
+            flex:1;
+            transition:0.2s;
+        }
+
+        .savings-tab button:hover{
+            transform:translateY(-1px);
+        }
+
+        .savings-tab .withdraw-btn{
+            background:#FEE2E2;
+            color:#B91C1C;
+        }
+
+        .savings-tab input{
+            width:100%;
+            padding:8px;
+            margin-bottom:8px;
+            border:none;
+            border-radius:8px;
+            font-size:14px;
+            box-sizing:border-box;
+        }
+        </style>
+    </head>
+    <body>
+
+        <div class="topp">
+
+        <header class="header">
+
+            <div class="login-left-spacer"></div>
+
+            <div class="cent">
+                <a href="Home.html" class="dd"><h1>Daily Desk</h1></a>
+                <h4>Your Daily Productivity Hub</h4>
+            </div>
+
+            <div class="login">
+                <a href="log in.html" class="log">Login</a>
+            </div>
+
+        </header>
+
+        <nav>
+            <ul class="navbar">
+                <li><a href="Home.html">🏠 Home</a></li>
+                <li><a href="money.html" class="active-nav">💰 Money</a></li>
+                <li><a href="todo.html">✅ Task</a></li>
+                <li><a href="book.html">📚 Book</a></li>
+                <li><a href="diary.html">📔 Diary</a></li>
+            </ul>
+        </nav>
+
+    </div>
+    <div class="savings-tab">
+
+        <h3>💰 Savings</h3>
+
+        <p>
+            ₹<span id="savings">0</span>
+        </p>
+
+        <input type="number" id="savingsInput" placeholder="Amount" min="0">
+
+        <div class="savings-btn-row">
+            <button onclick="addSavings('add')">＋ Add</button>
+            <button class="withdraw-btn" onclick="addSavings('withdraw')">－ Withdraw</button>
+        </div>
+
+    </div>
+    
+        <h2 class="title">Money Tracker</h2>
+
+        <p class="subtitle">
+            Track every rupee, own every decision.
+        </p>
+
+        <div class="tracker-card">
+
+            <div id="noticeBanner" class="notice-banner"></div>
+
+            <h3 class="balance-title">Current Balance</h3>
+
+            <!-- Balance is now a read-only display, not an editable text field -->
+            <div class="balance-display">₹<span id="balanceAmount">0</span></div>
+
+            <div class="row">
+                <input type="number" id="addAmount" placeholder="Enter amount to add">
+                <button onclick="add()">Add Balance</button>
+            </div>
+
+            <div class="row">
+                <input type="text" id="item" placeholder="Expense Name">
+                <input type="number" id="num" placeholder="Expense Amount">
+                <button onclick="addEx()">Add Expense</button>
+            </div>
+
+            <div class="expense-heading-row">
+                <h3 class="expense-heading">Recent Expenses</h3>
+                <button class="delete-all-btn" id="deleteAllBtn" onclick="askDeleteAll()" style="display:none;">🗑️ Delete All</button>
+            </div>
+
+            <div class="expense-table-wrap" id="tableWrap" style="display:none;">
+                <table class="expense-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Expense</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseBody"></tbody>
+                </table>
+            </div>
+
+            <p id="empty-msg">No expenses added yet</p>
+
+        </div>
+
+    <!-- Custom confirmation popup for Delete All Expenses -->
+    <div id="confirmOverlay" class="confirm-overlay">
+        <div class="confirm-box">
+            <p>⚠️ Make sure to delete expenses?</p>
+            <div class="confirm-buttons">
+                <button class="confirm-yes" onclick="confirmDeleteAll()">Yes</button>
+                <button class="confirm-no" onclick="closeConfirm()">No</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+    let balance = 0;
+    let savings = 0;
+    let expenseCount = 0;
+
+    let loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+    function showNotice(message, isWarning){
+        let banner = document.getElementById("noticeBanner");
+        banner.textContent = message;
+        banner.classList.add("show");
+
+        if(isWarning){
+            banner.classList.add("warn");
+        }
+        else{
+            banner.classList.remove("warn");
+        }
+
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(function(){
+            banner.classList.remove("show");
+        }, 3500);
+    }
+
+    function renderBalance(){
+        document.getElementById("balanceAmount").textContent = balance;
+    }
+
+    function addExpenseRow(item, price){
+        expenseCount++;
+
+        let emptyMsg = document.getElementById("empty-msg");
+        if(emptyMsg){
+            emptyMsg.style.display = "none";
+        }
+
+        document.getElementById("tableWrap").style.display = "block";
+        document.getElementById("deleteAllBtn").style.display = "inline-block";
+
+        let tbody = document.getElementById("expenseBody");
+        let row = document.createElement("tr");
+        row.innerHTML = `
+            <td style="text-align:center;"><span class="row-num">${expenseCount}</span></td>
+            <td><div class="expense-name-cell"><span class="exp-icon">🧾</span>${item}</div></td>
+            <td class="amount-cell"><span class="amount-pill">-₹${Number(price).toFixed(2)}</span></td>
+        `;
+        tbody.prepend(row);
+    }
+
+    async function loadData(){
+
+        if(!loggedInUser){
+            return;
+        }
+
+        try{
+            let response = await fetch("money.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get", userId: loggedInUser.id })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+
+                balance = parseFloat(result.balance) || 0;
+                renderBalance();
+
+                result.expenses.forEach(function(e){
+                    addExpenseRow(e.category, e.amount);
+                });
+
+                savings = parseFloat(result.savings) || 0;
+                document.getElementById("savings").innerHTML = savings;
+            }
+        }
+        catch(error){
+            showNotice("Could not load data.", true);
+        }
+    }
+
+    async function add(){
+
+        if(!loggedInUser){
+            showNotice("Please log in first", true);
+            return;
+        }
+
+        let amountInput = document.getElementById("addAmount");
+        let amount = Number(amountInput.value);
+
+        if(!amountInput.value || isNaN(amount) || amount <= 0){
+            showNotice("Please enter a valid amount to add", true);
+            return;
+        }
+
+        try{
+            let response = await fetch("money.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "addBalance", userId: loggedInUser.id, amount })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+                balance += amount;
+                renderBalance();
+                amountInput.value = "";
+                showNotice("✅ Balance added successfully", false);
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Could not add balance. Please try again.", true);
+        }
+    }
+
+    async function addEx(){
+
+        if(!loggedInUser){
+            showNotice("Please log in first", true);
+            return;
+        }
+
+        let item = document.getElementById("item").value.trim();
+        let price = Number(document.getElementById("num").value);
+
+        if(item === "" || isNaN(price) || price <= 0){
+            showNotice("Please enter a valid expense name and amount", true);
+            return;
+        }
+
+        if(balance <= 0){
+            showNotice("Zero Balance", true);
+            return;
+        }
+
+        if(price > balance){
+            showNotice("Insufficient balance", true);
+            return;
+        }
+
+        try{
+            let response = await fetch("money.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "addExpense", userId: loggedInUser.id, amount: price, category: item })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+                balance -= price;
+                renderBalance();
+                addExpenseRow(item, price);
+
+                document.getElementById("item").value = "";
+                document.getElementById("num").value = "";
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Could not add expense. Please try again.", true);
+        }
+    }
+
+    async function addSavings(direction){
+
+        if(!loggedInUser){
+            showNotice("Please log in first", true);
+            return;
+        }
+
+        let input = document.getElementById("savingsInput");
+        let typed = Number(input.value);
+
+        if(!input.value || isNaN(typed) || typed === 0){
+            showNotice("Please enter a valid savings amount", true);
+            return;
+        }
+
+        // whatever the user typed (positive or negative), the Withdraw button
+        // always subtracts and the Add button always adds -- so a typed "-100"
+        // on Withdraw still just withdraws 100, not double-negates it.
+        let magnitude = Math.abs(typed);
+        let amount = direction === "withdraw" ? -magnitude : magnitude;
+
+        if(direction === "withdraw" && magnitude > savings){
+            showNotice("Insufficient savings to withdraw", true);
+            return;
+        }
+
+        try{
+            let response = await fetch("money.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "addSavings", userId: loggedInUser.id, amount })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+                savings += amount;
+                document.getElementById("savings").innerHTML = savings;
+                input.value = "";
+                showNotice(direction === "withdraw" ? "✅ Withdrawn from savings" : "✅ Added to savings", false);
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Could not update savings. Please try again.", true);
+        }
+    }
+
+</script>
+
+<script>
+    function askDeleteAll(){
+        document.getElementById("confirmOverlay").classList.add("show");
+    }
+
+    function closeConfirm(){
+        document.getElementById("confirmOverlay").classList.remove("show");
+    }
+
+    async function confirmDeleteAll(){
+
+        if(!loggedInUser){
+            closeConfirm();
+            return;
+        }
+
+        try{
+            let response = await fetch("money.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "deleteExpenses", userId: loggedInUser.id })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+                document.getElementById("expenseBody").innerHTML = "";
+                document.getElementById("tableWrap").style.display = "none";
+                document.getElementById("deleteAllBtn").style.display = "none";
+                document.getElementById("empty-msg").style.display = "block";
+                expenseCount = 0;
+                closeConfirm();
+            }
+            else{
+                showNotice(result.message, true);
+                closeConfirm();
+            }
+        }
+        catch(error){
+            showNotice("Could not delete expenses. Please try again.", true);
+            closeConfirm();
+        }
+    }
+
+    loadData();
+</script>
+
+<script src="auth-nav.js"></script>
+<script src="Extera.js"></script>
+
+</body>
+</html>

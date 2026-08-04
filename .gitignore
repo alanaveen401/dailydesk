@@ -1,0 +1,14 @@
+# Secrets -- never commit your real API key
+gemini-config.php
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+
+# Local env files (if you add any later)
+.env
+DD.mp4
