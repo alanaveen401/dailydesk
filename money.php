@@ -17,7 +17,7 @@ if ($action === "get") {
     $balance = $balanceResult->num_rows > 0 ? $balanceResult->fetch_assoc()["amount"] : 0;
     $balanceStmt->close();
 
-    $stmt = $conn->prepare("SELECT id, amount, category FROM transactions WHERE user_id = ? AND transaction_type = 'Expense' ORDER BY id ASC");
+    $stmt = $conn->prepare("SELECT id, amount, category, expense_name FROM transactions WHERE user_id = ? AND transaction_type = 'Expense' ORDER BY id ASC");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -31,9 +31,29 @@ if ($action === "get") {
     $savingsResult = $savingsStmt->get_result();
     $savings = $savingsResult->num_rows > 0 ? $savingsResult->fetch_assoc()["amount"] : 0;
     $savingsStmt->close();
+
+    // total expenses for the current calendar month, used by the "Expenses
+    // This Month" stat card on the dashboard
+    $monthStmt = $conn->prepare(
+        "SELECT COALESCE(SUM(amount), 0) AS total FROM transactions
+         WHERE user_id = ? AND transaction_type = 'Expense'
+         AND MONTH(transaction_date) = MONTH(CURDATE())
+         AND YEAR(transaction_date) = YEAR(CURDATE())"
+    );
+    $monthStmt->bind_param("i", $userId);
+    $monthStmt->execute();
+    $totalExpensesThisMonth = $monthStmt->get_result()->fetch_assoc()["total"];
+    $monthStmt->close();
+
     $conn->close();
 
-    echo json_encode(["success" => true, "balance" => $balance, "expenses" => $expenses, "savings" => $savings]);
+    echo json_encode([
+        "success" => true,
+        "balance" => $balance,
+        "expenses" => $expenses,
+        "savings" => $savings,
+        "totalExpensesThisMonth" => $totalExpensesThisMonth
+    ]);
     exit;
 }
 
@@ -59,7 +79,16 @@ if ($action === "addExpense") {
     $userId = $data["userId"] ?? "";
     $amount = $data["amount"] ?? 0;
     $category = trim($data["category"] ?? "");
-    if ($userId === "" || $amount <= 0 || $category === "") { echo json_encode(["success" => false, "message" => "Invalid expense details"]); exit; }
+    $expenseName = trim($data["expenseName"] ?? "");
+
+    // keep the category to a known, icon-mapped set -- anything unexpected
+    // (tampered request, old client, etc.) safely falls back to "Others"
+    $allowedCategories = ["Food", "Travel", "Study", "Bills", "Shopping", "Health", "Entertainment", "Others"];
+    if (!in_array($category, $allowedCategories)) {
+        $category = "Others";
+    }
+
+    if ($userId === "" || $amount <= 0 || $expenseName === "") { echo json_encode(["success" => false, "message" => "Invalid expense details"]); exit; }
 
     $checkStmt = $conn->prepare("SELECT amount FROM balances WHERE user_id = ?");
     $checkStmt->bind_param("i", $userId);
@@ -76,8 +105,8 @@ if ($action === "addExpense") {
     $updateStmt->execute();
     $updateStmt->close();
 
-    $stmt = $conn->prepare("INSERT INTO transactions (user_id, amount, category, transaction_type) VALUES (?, ?, ?, 'Expense')");
-    $stmt->bind_param("ids", $userId, $amount, $category);
+    $stmt = $conn->prepare("INSERT INTO transactions (user_id, amount, category, expense_name, transaction_type) VALUES (?, ?, ?, ?, 'Expense')");
+    $stmt->bind_param("idss", $userId, $amount, $category, $expenseName);
     if ($stmt->execute()) {
         $getStmt = $conn->prepare("SELECT amount FROM balances WHERE user_id = ?");
         $getStmt->bind_param("i", $userId);

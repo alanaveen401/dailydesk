@@ -5,9 +5,11 @@ require "conn.php";
 $data = json_decode(file_get_contents("php://input"), true);
 $action = $data["action"] ?? "";
 
+$allowedCategories = ["Work", "Study", "Personal", "Health", "Other"];
+
 if ($action === "get") {
     $userId = $data["userId"] ?? "";
-    $stmt = $conn->prepare("SELECT id, task_name FROM recurring_tasks WHERE user_id = ? ORDER BY id ASC");
+    $stmt = $conn->prepare("SELECT id, task_name, category FROM recurring_tasks WHERE user_id = ? ORDER BY id ASC");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -20,9 +22,15 @@ if ($action === "get") {
 if ($action === "add") {
     $userId = $data["userId"] ?? "";
     $taskName = trim($data["taskName"] ?? "");
+    $category = trim($data["category"] ?? "Other");
+
+    if (!in_array($category, $allowedCategories)) {
+        $category = "Other";
+    }
+
     if ($userId === "" || $taskName === "") { echo json_encode(["success" => false, "message" => "Invalid data"]); exit; }
-    $stmt = $conn->prepare("INSERT INTO recurring_tasks (user_id, task_name) VALUES (?, ?)");
-    $stmt->bind_param("is", $userId, $taskName);
+    $stmt = $conn->prepare("INSERT INTO recurring_tasks (user_id, task_name, category) VALUES (?, ?, ?)");
+    $stmt->bind_param("iss", $userId, $taskName, $category);
     if ($stmt->execute()) { echo json_encode(["success" => true, "taskId" => $stmt->insert_id]); }
     else { echo json_encode(["success" => false, "message" => "Could not add"]); }
     $stmt->close(); $conn->close(); exit;

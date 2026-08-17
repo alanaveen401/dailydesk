@@ -86,10 +86,11 @@ create table users (
 
 -- TASKS TABLE (Task Manager tool)
 create table tasks (
-   id int auto_increment primary key,
+    id int auto_increment primary key,
     user_id bigint not null references users(id) on delete cascade,
     task_name varchar(255) not null,
     status varchar(20) default 'Pending' check (status in ('Pending','Completed')),
+    category varchar(30) default 'Other',
     created_at timestamp default current_timestamp
 );
 
@@ -110,6 +111,7 @@ create table diary (
     entry_date date not null,
     mood varchar(30),
     entry_text text not null,
+    entry_time varchar(10), -- HH:MM, set by diary.php when an entry is saved
     created_at timestamp default current_timestamp,
     -- one diary entry per user per day, matches your "only 1 entry/day" rule
     unique (user_id, entry_date)
@@ -117,10 +119,11 @@ create table diary (
 
 -- TRANSACTIONS TABLE (Money Tracker - expenses & balance additions)
 create table transactions (
-   id int auto_increment primary key,
+    id int auto_increment primary key,
     user_id bigint not null references users(id) on delete cascade,
     amount decimal(10,2) not null,
-    category varchar(100),
+    category varchar(100),         -- fixed dropdown category, e.g. "Food", "Travel"
+    expense_name varchar(150),     -- free-text label the user typed, e.g. "fried rice"
     transaction_type varchar(20) not null check (transaction_type in ('Income','Expense')),
     transaction_date date default current_date,
     created_at timestamp default current_timestamp
@@ -135,23 +138,21 @@ create table savings (
     updated_at timestamp default current_timestamp
 );
 
+-- BALANCES TABLE (Money Tracker - current spendable balance)
+-- one row per user; money.php reads/writes this directly, separate from
+-- the transactions log (transactions only records Expense history).
+create table balances (
+    id int auto_increment primary key,
+    user_id bigint unique not null references users(id) on delete cascade,
+    amount decimal(10,2) default 0,
+    updated_at timestamp default current_timestamp
+);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+-- RECURRING TASKS TABLE (Task Manager - daily recurring task chips)
+create table recurring_tasks (
+    id int auto_increment primary key,
+    user_id bigint not null references users(id) on delete cascade,
+    task_name varchar(255) not null,
+    category varchar(30) default 'Other',
+    created_at timestamp default current_timestamp
+);

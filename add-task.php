@@ -15,7 +15,7 @@ if ($action === "get") {
         exit;
     }
 
-    $stmt = $conn->prepare("SELECT id, task_name, status FROM tasks WHERE user_id = ? AND DATE(created_at) = CURDATE() ORDER BY id ASC");
+    $stmt = $conn->prepare("SELECT id, task_name, status, category FROM tasks WHERE user_id = ? AND DATE(created_at) = CURDATE() ORDER BY id ASC");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -36,14 +36,20 @@ if ($action === "add") {
 
     $userId = $data["userId"] ?? "";
     $taskName = trim($data["taskName"] ?? "");
+    $category = trim($data["category"] ?? "Other");
+
+    $allowedCategories = ["Work", "Study", "Personal", "Health", "Other"];
+    if (!in_array($category, $allowedCategories)) {
+        $category = "Other";
+    }
 
     if ($userId === "" || $taskName === "") {
         echo json_encode(["success" => false, "message" => "Missing required fields"]);
         exit;
     }
 
-    $stmt = $conn->prepare("INSERT INTO tasks (user_id, task_name, status) VALUES (?, ?, 'Pending')");
-    $stmt->bind_param("is", $userId, $taskName);
+    $stmt = $conn->prepare("INSERT INTO tasks (user_id, task_name, status, category) VALUES (?, ?, 'Pending', ?)");
+    $stmt->bind_param("iss", $userId, $taskName, $category);
 
     if ($stmt->execute()) {
         echo json_encode(["success" => true, "taskId" => $stmt->insert_id]);
@@ -60,14 +66,22 @@ if ($action === "update") {
 
     $taskId = $data["taskId"] ?? "";
     $taskName = trim($data["taskName"] ?? "");
+    $category = trim($data["category"] ?? "");
 
     if ($taskId === "" || $taskName === "") {
         echo json_encode(["success" => false, "message" => "Missing required fields"]);
         exit;
     }
 
-    $stmt = $conn->prepare("UPDATE tasks SET task_name = ? WHERE id = ?");
-    $stmt->bind_param("si", $taskName, $taskId);
+    $allowedCategories = ["Work", "Study", "Personal", "Health", "Other"];
+
+    if ($category !== "" && in_array($category, $allowedCategories)) {
+        $stmt = $conn->prepare("UPDATE tasks SET task_name = ?, category = ? WHERE id = ?");
+        $stmt->bind_param("ssi", $taskName, $category, $taskId);
+    } else {
+        $stmt = $conn->prepare("UPDATE tasks SET task_name = ? WHERE id = ?");
+        $stmt->bind_param("si", $taskName, $taskId);
+    }
 
     if ($stmt->execute()) {
         echo json_encode(["success" => true]);
@@ -208,6 +222,51 @@ if ($action === "getOverallProgress") {
     ]);
 
     $conn->close();
+    exit;
+}
+
+if ($action === "getWeekStreak") {
+
+    $userId = $data["userId"] ?? "";
+
+    if ($userId === "") {
+        echo json_encode(["success" => false, "message" => "Missing user"]);
+        exit;
+    }
+
+    // a "streak day" = at least one task was completed that day. Since this
+    // app resets the task list each day (no due dates, no carry-over), a
+    // task's completed status + its creation date is enough to tell us that.
+    $stmt = $conn->prepare(
+        "SELECT DATE(created_at) AS day,
+                SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) AS done
+         FROM tasks
+         WHERE user_id = ? AND created_at >= (CURDATE() - INTERVAL 6 DAY)
+         GROUP BY DATE(created_at)"
+    );
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $doneMap = [];
+    while ($row = $result->fetch_assoc()) {
+        $doneMap[$row["day"]] = ((int)$row["done"]) > 0;
+    }
+    $stmt->close();
+    $conn->close();
+
+    $week = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $d = date("Y-m-d", strtotime("-$i day"));
+        $week[] = [
+            "date" => $d,
+            "label" => date("D", strtotime($d)),
+            "completed" => isset($doneMap[$d]) ? $doneMap[$d] : false,
+            "isToday" => $i === 0
+        ];
+    }
+
+    echo json_encode(["success" => true, "week" => $week]);
     exit;
 }
 
