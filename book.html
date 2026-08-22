@@ -3,351 +3,820 @@
         <meta charset="UTF-8">
         <title>Book Tracker</title>
         <style>
-             body{
+            body{
                 background-color: #F8FAFC;
                 margin: 0;
             }
-            .topp{
-            background-color: #4a77d4;
-        }
 
-        .header{
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: #4a77d4;
-            padding: 10px 20px;
-            color: white;
-        }
+            /* ── HEADER (unified Home.html style) ── */
+            .topp{ background:linear-gradient(135deg,#1E3A8A,#4a77d4); }
 
-        .cent{
-            flex: 1;
-            text-align: center;
-        }
+            .header{
+                display:flex; justify-content:space-between; align-items:center;
+                padding:14px 24px; color:white;
+            }
+            .login-left-spacer{ flex:1; min-width:80px; }
+            .cent{ flex:1; text-align:center; }
+            .cent h1{ margin:0; font-size:44px; font-weight:700; letter-spacing:-0.5px; }
+            .cent h4{ margin:4px 0 0 0; font-weight:400; color:#BFDBFE; font-size:13px; letter-spacing:1px; }
+            .login{ flex:1; min-width:80px; text-align:right; }
+            .log{ color:white; text-decoration:none; border:1.5px solid rgba(255,255,255,0.6); padding:8px 18px; border-radius:20px; transition:0.2s; font-size:14px; }
+            .log:hover{ background:rgba(255,255,255,0.2); }
+            .dd{ color:white; text-decoration:none; }
 
-        .cent h1{
-            margin: 0;
-            font-size: 48px;
-           
-        }
+            /* ── NAVBAR ── */
+            nav{ background:rgba(255,255,255,0.12); backdrop-filter:blur(8px); border-top:1px solid rgba(255,255,255,0.15); }
+            .navbar{ display:flex; justify-content:center; list-style:none; gap:6px; margin:0; padding:10px 16px; }
+            .navbar a{
+                text-decoration:none; color:rgba(255,255,255,0.9);
+                font-weight:500; padding:8px 20px; border-radius:20px;
+                transition:0.2s; font-size:14px; display:flex; align-items:center; gap:6px;
+            }
+            .navbar a:hover{ background:rgba(255,255,255,0.2); color:white; }
+            .navbar a.active-nav{ background:rgba(255,255,255,0.25); color:white; font-weight:700; }
 
-        .cent h4{
-            margin: 5px 0 0 0;
-            font-weight: normal;
-            color: #DBEAFE;
-            letter-spacing: 1px;
-        }
-        .login{
-            flex: 1;
-            min-width: 80px;
-            text-align: right;
-        }
+            .title{
+                text-align:center;
+                font-size:36px;
+                color:#4a77d4;
+                margin-top:40px;
+                margin-bottom:5px;
+            }
 
-        .login-left-spacer{
-            flex: 1;
-            min-width: 80px;
-        }
+            .notice-banner{
+                display:none;
+                width:400px;
+                max-width:90%;
+                margin:0 auto 15px auto;
+                background:#EFF6FF;
+                color:#1D4ED8;
+                border:1px solid #BFDBFE;
+                border-radius:10px;
+                padding:12px 18px;
+                font-size:14px;
+                font-weight:600;
+                text-align:center;
+            }
+            .notice-banner.show{ display:block; }
+            .notice-banner.warn{ background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }
 
-        .log{
-            color: white;
-            text-decoration: none;
-            border: 1px solid white;
-            padding: 8px 16px;
-            border-radius: 20px;
-            transition: background 0.2s;
-        }
+            /* ── FULL-WIDTH DASHBOARD ── */
+            .dashboard{
+                max-width:1250px;
+                margin:20px auto 60px auto;
+                padding:0 24px;
+                box-sizing:border-box;
+            }
 
-        .log:hover{
-            background: rgba(255,255,255,0.2);
-        }
+            /* ── STAT CARDS ── */
+            .stat-cards{
+                display:grid;
+                grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
+                gap:16px;
+                margin-bottom:22px;
+            }
 
-        nav{
-            background-color: #3f68be;
-        }
+            .stat-card{
+                background:white;
+                border-radius:16px;
+                padding:18px 20px;
+                display:flex;
+                align-items:center;
+                gap:14px;
+                box-shadow:0 4px 16px rgba(30,58,138,0.06);
+                border:1px solid #EEF2FF;
+            }
 
-        .navbar{
-            display: flex;
-            justify-content: center;
-            list-style: none;
-            gap: 60px;
-            margin: 2;
-            padding: 16px;
-        }
-        .dd{
-            color: white;
-            text-decoration: none;
-        }
-        .navbar a{
-            text-decoration: none;
-            color: white;
-            font-weight: 500;
-            padding: 9px 25px;
-            border-color: black;
-            border-radius: 20px;
-            transition: background 0.2s;
-        }
+            .stat-icon{
+                width:46px;
+                height:46px;
+                border-radius:13px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:21px;
+                flex-shrink:0;
+            }
 
-        .navbar a:hover{
-            
-            
-            background: rgba(255,255,255,0.2);
-        }
-        .title{
-            text-align:center;
-            font-size:36px;
-            color:#4a77d4;
-            margin-top:40px;
-            margin-bottom:5px;
-        }
-        .book{
-            background-color: white;
-            align-items: center;
-            justify-content: center;
-            width: 800px;
-            margin: 50px auto;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
-        }
-        .stats{
-            display:flex;
-            justify-content:center;
-            gap:50px;
-            font-size:20px;
-            font-weight:bold;
-            margin-bottom:30px;
-        }
+            .total-card .stat-icon{ background:#DBEAFE; }
+            .reading-card .stat-icon{ background:#EDE9FE; }
+            .completed-card .stat-icon{ background:#DCFCE7; }
+            .toread-card .stat-icon{ background:#FEF3C7; }
 
-        .add-book{
-            text-align:center;
-            margin-bottom:20px;
+            .stat-info{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+            .stat-label{ font-size:11.5px; color:#64748B; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; }
+            .stat-value{ font-size:22px; font-weight:800; color:#1E293B; white-space:nowrap; }
 
-        }
+            .total-card .stat-value{ color:#1D4ED8; }
+            .reading-card .stat-value{ color:#6D28D9; }
+            .completed-card .stat-value{ color:#15803D; }
+            .toread-card .stat-value{ color:#B45309; }
 
-        .add-book button{
-            background:#4a77d4;
-            color:white;
-            border:none;
-            padding:12px 25px;
-            border-radius:10px;
-            cursor:pointer;
-            font-size:18px;
-            transition: 0.4s;
-            letter-spacing: 0.5px;
-            font-weight: 600;
+            /* ── GOAL + QUOTE ROW ── */
+            .goal-quote-row{
+                display:grid;
+                grid-template-columns:2fr 1fr;
+                gap:18px;
+                margin-bottom:22px;
+                align-items:stretch;
+            }
 
-        }
-        .add-book button:hover{
-            transform:scale(1.05);
-            background:#355FC0;
-        }
+            @media(max-width:800px){
+                .goal-quote-row{ grid-template-columns:1fr; }
+            }
 
-        #bookForm{
-            display:flex;
-            flex-direction:column;
-            gap:10px;
-            width:300px;
-            margin:20px auto;
-        }
+            .goal-card{
+                background:white;
+                border-radius:16px;
+                padding:20px 24px;
+                box-shadow:0 4px 16px rgba(30,58,138,0.06);
+                border:1px solid #EEF2FF;
+            }
 
-        #bookForm input,
-        #bookForm select{
-            padding:10px;
-            border:1px solid #ccc;
-            border-radius:8px;
-        }
+            .goal-top{
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                margin-bottom:10px;
+            }
 
-        #bookForm button{
-            background:#4a77d4;
-            color:white;
-            border:none;
-            padding:10px;
-            border-radius:8px;
-            cursor:pointer;
-        }
+            .goal-top h4{ margin:0; font-size:14.5px; color:#1E3A8A; }
 
-        #bookList{
-            display:grid;
-            grid-template-columns:repeat(3,1fr);
-            gap:16px;
-            margin-top:16px;
-        }
+            .goal-edit-link{
+                background:none;
+                border:none;
+                color:#2563EB;
+                font-size:12.5px;
+                font-weight:600;
+                cursor:pointer;
+                padding:0;
+            }
 
-        .book-card{
-            background:white;
-            border-radius:14px;
-            overflow:hidden;
-            border:1px solid #DBEAFE;
-            box-shadow:0 3px 12px rgba(74,119,212,0.10);
-            display:flex;
-            flex-direction:column;
-            transition:0.3s;
-        }
+            .goal-bar-bg{ background:#F1F5F9; border-radius:99px; height:12px; overflow:hidden; }
+            .goal-bar-fill{
+                height:100%; border-radius:99px;
+                background:linear-gradient(90deg,#F59E0B,#FBBF24);
+                width:0%; transition:width 0.6s ease;
+            }
 
-        .book-card:hover{
-            transform:translateY(-5px);
-            box-shadow:0 12px 24px rgba(74,119,212,0.18);
-        }
+            .goal-meta{ display:flex; justify-content:space-between; font-size:12.5px; color:#64748B; margin-top:8px; }
 
-        .book-spine{
-            height:8px;
-            background:linear-gradient(90deg,#2563EB,#60A5FA);
-        }
+            .goal-form{ display:none; gap:10px; margin-top:14px; flex-wrap:wrap; }
+            .goal-form input{ width:100px; padding:9px 12px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box; }
+            .goal-form button{ padding:9px 16px; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; background:#4a77d4; color:white; }
+            .goal-form .cancel-btn{ background:#E5E7EB; color:#374151; }
 
-        .book-body{
-            padding:14px;
-            flex:1;
-            display:flex;
-            flex-direction:column;
-        }
+            .quote-card{
+                background:linear-gradient(135deg,#EFF6FF,#F5F3FF);
+                border:1px solid #DBEAFE;
+                border-radius:16px;
+                padding:20px 22px;
+                display:flex;
+                flex-direction:column;
+                justify-content:center;
+                gap:8px;
+            }
 
-        .book-icon{
-            font-size:26px;
-            margin-bottom:8px;
-        }
+            .quote-text{
+                font-size:13.5px;
+                font-style:italic;
+                color:#1E293B;
+                line-height:1.5;
+            }
 
-        .book-title-text{
-            font-size:14px;
-            font-weight:700;
-            color:#1E3A8A;
-            line-height:1.35;
-            margin-bottom:4px;
-        }
+            .quote-author{
+                font-size:12px;
+                color:#64748B;
+                font-weight:600;
+                text-align:right;
+            }
 
-        .author{
-            color:#64748B;
-            font-size:12px;
-            margin-bottom:10px;
-            flex:1;
-        }
+            /* ── TOOLBAR ── */
+            .panel{
+                background:white;
+                border-radius:16px;
+                padding:24px;
+                box-shadow:0 4px 16px rgba(30,58,138,0.06);
+                border:1px solid #EEF2FF;
+            }
 
-        .status{
-            display:inline-block;
-            padding:4px 12px;
-            border-radius:20px;
-            font-size:11px;
-            font-weight:700;
-            margin-bottom:8px;
-            align-self:flex-start;
-        }
+            .toolbar{
+                display:flex;
+                gap:10px;
+                flex-wrap:wrap;
+                margin-bottom:14px;
+            }
 
-        .completed{background:#DCFCE7;color:#15803D;}
-        .reading{background:#DBEAFE;color:#1D4ED8;}
+            .toolbar input[type="text"]{
+                flex:2;
+                min-width:180px;
+                padding:11px 14px;
+                border:1px solid #CBD5E1;
+                border-radius:9px;
+                font-size:14px;
+                box-sizing:border-box;
+            }
 
-        .mark-done-btn{
-            background:#EFF6FF;
-            color:#2563EB;
-            border:1px solid #BFDBFE;
-            padding:7px;
-            border-radius:8px;
-            font-size:12px;
-            font-weight:600;
-            cursor:pointer;
-            width:100%;
-            transition:0.25s;
-            margin-top:auto;
-        }
+            .toolbar select{
+                flex:1;
+                min-width:150px;
+                padding:11px 14px;
+                border:1px solid #CBD5E1;
+                border-radius:9px;
+                font-size:14px;
+                background:white;
+                cursor:pointer;
+                box-sizing:border-box;
+            }
 
-        .mark-done-btn:hover{
-            background:#2563EB;
-            color:white;
-        }
+            .view-toggle{
+                display:flex;
+                border:1px solid #CBD5E1;
+                border-radius:9px;
+                overflow:hidden;
+            }
 
-        .notice-banner{
-            display:none;
-            width:300px;
-            margin:0 auto 15px auto;
-            background:#EFF6FF;
-            color:#1D4ED8;
-            border:1px solid #BFDBFE;
-            border-radius:10px;
-            padding:12px 18px;
-            font-size:14px;
-            font-weight:600;
-            text-align:center;
-        }
+            .view-toggle button{
+                background:white;
+                border:none;
+                padding:11px 14px;
+                cursor:pointer;
+                font-size:13px;
+                font-weight:600;
+                color:#64748B;
+            }
 
-        .notice-banner.show{
-            display:block;
-        }
+            .view-toggle button.active{
+                background:#4a77d4;
+                color:white;
+            }
 
-        .notice-banner.warn{
-            background:#FEF2F2;
-            color:#B91C1C;
-            border-color:#FECACA;
-        }
+            .add-book-btn{
+                background:#4a77d4;
+                color:white;
+                border:none;
+                padding:11px 20px;
+                border-radius:9px;
+                cursor:pointer;
+                font-size:14px;
+                font-weight:700;
+                white-space:nowrap;
+                transition:0.2s;
+            }
+            .add-book-btn:hover{ background:#355FC0; }
+
+            /* ── PILL FILTER TABS ── */
+            .filter-pills{
+                display:flex;
+                gap:8px;
+                flex-wrap:wrap;
+                margin-bottom:18px;
+            }
+
+            .filter-pill{
+                background:#F1F5F9;
+                color:#475569;
+                border:none;
+                padding:8px 16px;
+                border-radius:20px;
+                font-size:13px;
+                font-weight:600;
+                cursor:pointer;
+                transition:0.15s;
+            }
+            .filter-pill:hover{ background:#E2E8F0; }
+            .filter-pill.active{ background:#2563EB; color:white; }
+
+            /* ── ADD BOOK FORM ── */
+            #bookForm{
+                display:none;
+                gap:10px;
+                flex-wrap:wrap;
+                background:#F8FAFC;
+                padding:16px;
+                border-radius:12px;
+                margin-bottom:18px;
+            }
+            #bookForm input, #bookForm select{
+                flex:1; min-width:160px; padding:11px 14px; border:1px solid #CBD5E1;
+                border-radius:9px; font-size:14px; box-sizing:border-box; background:white;
+            }
+            #bookForm button{ padding:11px 18px; border:none; border-radius:9px; cursor:pointer; font-weight:600; background:#4a77d4; color:white; }
+            #bookForm .cancel-btn{ background:#E5E7EB; color:#374151; }
+
+            /* ── BOOK GRID ── */
+            #bookList{
+                display:grid;
+                grid-template-columns:repeat(auto-fill, minmax(255px, 1fr));
+                gap:18px;
+            }
+
+            #bookList.list-view{
+                display:flex;
+                flex-direction:column;
+                gap:10px;
+            }
+
+            .book-card{
+                position:relative;
+                background:white;
+                border:1px solid #DBEAFE;
+                border-top:5px solid #4a77d4;
+                border-radius:14px;
+                padding:18px;
+                display:flex;
+                flex-direction:column;
+                justify-content:space-between;
+                gap:12px;
+                min-height:150px;
+                transition:0.3s;
+                box-shadow:0 2px 8px rgba(74,119,212,0.08);
+                cursor:pointer;
+            }
+            .book-card:hover{
+                transform:translateY(-4px);
+                box-shadow:0 12px 24px rgba(74,119,212,0.15);
+                border-top-color:#2563EB;
+            }
+            .book-card.status-To-Read{ border-top-color:#F59E0B; }
+            .book-card.status-Completed{ border-top-color:#22C55E; }
+
+            #bookList.list-view .book-card{
+                flex-direction:row;
+                align-items:center;
+                border-top:1px solid #DBEAFE;
+                border-left:5px solid #4a77d4;
+                min-height:auto;
+                padding:14px 18px;
+                gap:16px;
+            }
+            #bookList.list-view .book-card.status-To-Read{ border-left-color:#F59E0B; border-top-color:#DBEAFE; }
+            #bookList.list-view .book-card.status-Completed{ border-left-color:#22C55E; border-top-color:#DBEAFE; }
+            #bookList.list-view .book-info{ flex:2; }
+            #bookList.list-view .book-progress-bg{ width:120px; margin-top:0; }
+            #bookList.list-view .book-actions{ flex-shrink:0; }
+
+            .fav-btn{
+                position:absolute;
+                top:12px;
+                right:36px;
+                background:none;
+                border:none;
+                color:#E2E8F0;
+                font-size:18px;
+                cursor:pointer;
+                line-height:1;
+                z-index:2;
+            }
+            .fav-btn.active{ color:#F59E0B; }
+
+            .edit-icon-btn{
+                position:absolute;
+                top:13px;
+                right:12px;
+                background:none;
+                border:none;
+                color:#CBD5E1;
+                font-size:14px;
+                cursor:pointer;
+                line-height:1;
+                z-index:2;
+                padding:2px;
+            }
+            .edit-icon-btn:hover{ color:#2563EB; }
+
+            #bookList.list-view .fav-btn,
+            #bookList.list-view .edit-icon-btn{ position:static; order:-1; }
+
+            .book-info{ flex:1; padding-right:26px; }
+
+            .book-title{
+                font-size:17px;
+                font-weight:700;
+                color:#1E3A8A;
+                margin-bottom:4px;
+                line-height:1.35;
+                display:-webkit-box;
+                -webkit-line-clamp:2;
+                -webkit-box-orient:vertical;
+                overflow:hidden;
+            }
+
+            .author{
+                color:#64748B;
+                font-size:13px;
+                margin-top:2px;
+                white-space:nowrap;
+                overflow:hidden;
+                text-overflow:ellipsis;
+            }
+
+            .star-row{ margin-top:6px; font-size:13px; color:#F59E0B; letter-spacing:1px; }
+            .star-row.empty{ display:none; }
+
+            .date-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+            .date-chip{ font-size:10.5px; background:#F1F5F9; color:#64748B; padding:3px 8px; border-radius:10px; }
+
+            .progress-row{ display:flex; align-items:center; gap:8px; margin-top:10px; }
+            .book-progress-bg{ flex:1; background:#F1F5F9; border-radius:99px; height:7px; overflow:hidden; }
+            .book-progress-fill{ height:100%; border-radius:99px; transition:width 0.5s ease; }
+            .progress-pct-label{ font-size:11px; font-weight:700; color:#64748B; white-space:nowrap; }
+
+            .book-actions{
+                display:flex;
+                flex-direction:row;
+                flex-wrap:wrap;
+                align-items:center;
+                justify-content:space-between;
+                gap:8px;
+            }
+
+            .status{
+                display:inline-block; padding:5px 12px; border-radius:20px;
+                font-size:11.5px; font-weight:600; white-space:nowrap;
+            }
+            .completed{ background:#DCFCE7; color:#15803D; }
+            .reading{ background:#DBEAFE; color:#1D4ED8; }
+            .to-read{ background:#FEF3C7; color:#B45309; }
+
+            .action-btn{
+                border:1px solid; padding:5px 12px; border-radius:20px;
+                font-size:11.5px; font-weight:600; cursor:pointer;
+                transition:0.25s; white-space:nowrap; background:white;
+            }
+            .start-btn{ color:#B45309; border-color:#FDE68A; background:#FFFBEB; }
+            .start-btn:hover{ background:#F59E0B; color:white; border-color:#F59E0B; }
+            .done-btn{ color:#2563EB; border-color:#BFDBFE; background:#EFF6FF; }
+            .done-btn:hover{ background:#2563EB; color:white; border-color:#2563EB; }
+
+            .no-results{ text-align:center; color:#94A3B8; padding:30px; font-style:italic; display:none; grid-column:1 / -1; }
+            .empty-state{ text-align:center; color:#94A3B8; padding:30px; font-style:italic; grid-column:1 / -1; }
+
+            /* ── BOOK DETAILS SIDE PANEL (read-only view) ── */
+            .details-overlay{
+                display:none;
+                position:fixed; top:0; left:0; width:100%; height:100%;
+                background:rgba(15,23,42,0.4);
+                z-index:1900;
+            }
+            .details-overlay.show{ display:block; }
+
+            .details-panel{
+                position:fixed;
+                top:0; right:0;
+                width:380px; max-width:90%;
+                height:100%;
+                background:white;
+                box-shadow:-8px 0 30px rgba(0,0,0,0.18);
+                z-index:1950;
+                padding:26px;
+                box-sizing:border-box;
+                overflow-y:auto;
+                transform:translateX(100%);
+                transition:transform 0.3s ease;
+            }
+            .details-panel.show{ transform:translateX(0); }
+
+            .details-header{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:4px; }
+            .details-header h3{ margin:0; color:#1E3A8A; font-size:19px; line-height:1.3; }
+            .details-close{
+                background:#F1F5F9; border:none; width:30px; height:30px; border-radius:50%;
+                cursor:pointer; font-size:14px; color:#64748B; flex-shrink:0;
+            }
+            .details-close:hover{ background:#E2E8F0; }
+
+            .details-author{ color:#64748B; font-size:14px; margin:0 0 14px 0; }
+
+            .details-badges{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+
+            .details-progress-row{ display:flex; align-items:center; gap:8px; margin-bottom:22px; }
+
+            .details-section{ margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid #F1F5F9; }
+            .details-section h4{ margin:0 0 10px 0; font-size:13px; color:#1E3A8A; }
+
+            .details-grid{ display:grid; grid-template-columns:auto 1fr; gap:9px 14px; font-size:13.5px; }
+            .details-grid span:nth-child(odd){ color:#94A3B8; font-weight:600; }
+            .details-grid span:nth-child(even){ color:#1E293B; font-weight:600; text-align:right; }
+
+            .details-notes{
+                font-size:13.5px; color:#334155; line-height:1.6; background:#F8FAFC;
+                padding:12px 14px; border-radius:10px; margin:0; white-space:pre-wrap;
+            }
+
+            .details-edit-btn{
+                width:100%; background:#4a77d4; color:white; border:none; padding:13px;
+                border-radius:10px; cursor:pointer; font-weight:700; font-size:14px;
+            }
+            .details-edit-btn:hover{ background:#355FC0; }
+
+            /* ── BOOK EDIT MODAL ── */
+            .modal-overlay{
+                display:none;
+                position:fixed; top:0; left:0; width:100%; height:100%;
+                background:rgba(15,23,42,0.5); z-index:2000;
+                justify-content:center; align-items:center; padding:20px; box-sizing:border-box;
+            }
+            .modal-overlay.show{ display:flex; }
+
+            .modal-box{
+                background:white; border-radius:16px; padding:28px;
+                width:480px; max-width:100%; max-height:88vh; overflow-y:auto;
+                box-shadow:0 20px 50px rgba(0,0,0,0.25);
+            }
+
+            .modal-box h3{ margin:0 0 18px 0; color:#1E3A8A; }
+
+            .modal-field{ margin-bottom:14px; }
+            .modal-field label{ display:block; font-size:12.5px; font-weight:700; color:#475569; margin-bottom:5px; }
+            .modal-field input[type="text"],
+            .modal-field input[type="date"],
+            .modal-field input[type="number"],
+            .modal-field select,
+            .modal-field textarea{
+                width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:8px;
+                font-size:14px; box-sizing:border-box; font-family:inherit;
+            }
+            .modal-field textarea{ min-height:80px; resize:vertical; }
+
+            .modal-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+            .star-picker{ font-size:26px; color:#E2E8F0; cursor:pointer; user-select:none; }
+            .star-picker span{ transition:0.15s; }
+            .star-picker span.filled{ color:#F59E0B; }
+
+            .modal-fav-row{ display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+            .modal-fav-row input{ width:16px; height:16px; }
+
+            .modal-buttons{
+                display:flex; justify-content:space-between; align-items:center;
+                gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid #F1F5F9;
+            }
+
+            .modal-buttons .right-group{ display:flex; gap:10px; }
+
+            .modal-delete{ background:#FEE2E2; color:#B91C1C; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:600; }
+            .modal-delete:hover{ background:#FCA5A5; }
+            .modal-cancel{ background:#E5E7EB; color:#374151; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:600; }
+            .modal-save{ background:#4a77d4; color:white; border:none; padding:10px 22px; border-radius:8px; cursor:pointer; font-weight:700; }
+            .modal-save:hover{ background:#355FC0; }
 
         </style>
     </head>
     <body>
+
         <div class="topp">
 
-        <header class="header">
+            <header class="header">
+                <div class="login-left-spacer"></div>
+                <div class="cent">
+                    <a href="Home.html" class="dd"><h1>Daily Desk</h1></a>
+                    <h4>Your Daily Productivity Hub</h4>
+                </div>
+                <div class="login">
+                    <a href="log in.html" class="log">Login</a>
+                </div>
+            </header>
 
-            <div class="login-left-spacer"></div>
+            <nav>
+                <ul class="navbar">
+                    <li><a href="Home.html">🏠 Home</a></li>
+                    <li><a href="money.html">💰 Money</a></li>
+                    <li><a href="todo.html">✅ Task</a></li>
+                    <li><a href="book.html" class="active-nav">📚 Book</a></li>
+                    <li><a href="diary.html">📔 Diary</a></li>
+                </ul>
+            </nav>
 
-            <div class="cent">
-                <a href="Home.html" class="dd"><h1>Daily Desk</h1></a>
-                <h4>Your Daily Productivity Hub</h4>
-            </div>
+        </div>
 
-            <div class="login">
-                <a href="log in.html" class="log">Login</a>
-            </div>
+        <h2 class="title">Book Tracker</h2>
+        <p style="text-align:center;color:gray;font-style:italic;">
+            Read Today. Grow Tomorrow.
+        </p>
 
-        </header>
-
-        <nav>
-            <ul class="navbar">
-                <li><a href="Home.html">Home</a></li>
-                <li><a href="money.html"> Money </a></li>
-                <li><a href="todo.html"> Task </a></li>
-                <li><a href="book.html"> Book </a></li>
-                <li><a href="diary.html"> Diary </a></li>
-            </ul>
-        </nav>
-
-    </div>
-    <h2 class="title">Book Tracker</h2>
-    <p style="text-align:center;color:gray;font-style:italic;">
-        Read Today. Grow Tomorrow.
-    </p>
-
-    <div class="book">
         <div id="noticeBanner" class="notice-banner"></div>
-        <div class="stats">
-            <p>📚 Total: <span id="total">0</span></p>
-            <p>📖 Reading: <span id="reading">0</span></p>
-            <p>✅ Completed: <span id="completed">0</span></p>
+
+        <div class="dashboard">
+
+            <div class="stat-cards">
+                <div class="stat-card total-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Books</span>
+                        <span class="stat-value" id="total">0</span>
+                    </div>
+                </div>
+                <div class="stat-card reading-card">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Reading</span>
+                        <span class="stat-value" id="reading">0</span>
+                    </div>
+                </div>
+                <div class="stat-card completed-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" id="completed">0</span>
+                    </div>
+                </div>
+                <div class="stat-card toread-card">
+                    <div class="stat-icon">📕</div>
+                    <div class="stat-info">
+                        <span class="stat-label">To Read</span>
+                        <span class="stat-value" id="toRead">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="goal-quote-row">
+                <div class="goal-card">
+                    <div class="goal-top">
+                        <h4 id="goalHeading">🎯 Reading Goal</h4>
+                        <button class="goal-edit-link" onclick="toggleGoalForm()">✏️ Edit Goal</button>
+                    </div>
+                    <div class="goal-bar-bg"><div class="goal-bar-fill" id="goalBarFill" style="width:0%"></div></div>
+                    <div class="goal-meta">
+                        <span id="goalLabel">0 of 12 books completed this year</span>
+                        <span id="goalPct">0%</span>
+                    </div>
+                    <div class="goal-form" id="goalForm">
+                        <input type="number" id="goalInput" placeholder="e.g. 20" min="1" max="999">
+                        <button onclick="saveGoal()">Save</button>
+                        <button class="cancel-btn" onclick="toggleGoalForm()">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="quote-card">
+                    <div class="quote-text" id="quoteText">"A room without books is like a body without a soul."</div>
+                    <div class="quote-author" id="quoteAuthor">— Marcus Tullius Cicero</div>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <div class="toolbar">
+                    <input type="text" id="searchBox" placeholder="🔍 Search by title or author..." oninput="renderBookList()">
+                    <select id="sortSelect" onchange="renderBookList()">
+                        <option value="dateAdded">Sort By: Date Added</option>
+                        <option value="title">Sort By: Title</option>
+                        <option value="author">Sort By: Author</option>
+                        <option value="progress">Sort By: Progress</option>
+                    </select>
+                    <div class="view-toggle">
+                        <button type="button" id="gridViewBtn" onclick="setView('grid')">⊞ Grid</button>
+                        <button type="button" id="listViewBtn" onclick="setView('list')">☰ List</button>
+                    </div>
+                    <button class="add-book-btn" onclick="toggleBookForm()">＋ Add Book</button>
+                </div>
+
+                <div class="filter-pills">
+                    <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">All</button>
+                    <button type="button" class="filter-pill" data-filter="Reading" onclick="setFilter('Reading')">Reading</button>
+                    <button type="button" class="filter-pill" data-filter="Completed" onclick="setFilter('Completed')">Completed</button>
+                    <button type="button" class="filter-pill" data-filter="To Read" onclick="setFilter('To Read')">To Read</button>
+                    <button type="button" class="filter-pill" data-filter="favorites" onclick="setFilter('favorites')">⭐ Favorites</button>
+                </div>
+
+                <div id="bookForm">
+                    <input type="text" id="bookName" placeholder="Book Name">
+                    <input type="text" id="authorName" placeholder="Author Name">
+                    <select id="status">
+                        <option value="To Read">📕 To Read</option>
+                        <option value="Reading">📖 Reading</option>
+                        <option value="Completed">✅ Completed</option>
+                    </select>
+                    <button onclick="addBook()">Save</button>
+                    <button class="cancel-btn" onclick="toggleBookForm()">Cancel</button>
+                </div>
+
+                <div id="bookList"></div>
+                <p class="empty-state" id="emptyState" style="display:none;">📚 No books yet. Add your first read above.</p>
+                <p class="no-results" id="noResults">🔍 No books match your search/filter.</p>
+
+            </div>
+
         </div>
 
-        <div class="add-book">
-            <button onclick="showForm()">✦  Add Book</button>
+        <!-- Book Details Side Panel (read-only view) -->
+        <div id="detailsOverlay" class="details-overlay"></div>
+        <div id="detailsPanel" class="details-panel">
+            <div class="details-header">
+                <h3 id="detailsTitle">📚 Book Title</h3>
+                <button class="details-close" onclick="closeDetailsPanel()">✕</button>
+            </div>
+            <p class="details-author" id="detailsAuthor">✍️ Author</p>
+
+            <div class="details-badges">
+                <span class="status" id="detailsStatusBadge"></span>
+                <span class="star-row" id="detailsStars"></span>
+            </div>
+
+            <div class="details-progress-row">
+                <div class="book-progress-bg"><div class="book-progress-fill" id="detailsProgressFill"></div></div>
+                <span class="progress-pct-label" id="detailsProgressPct"></span>
+            </div>
+
+            <div class="details-section">
+                <h4>Details</h4>
+                <div class="details-grid">
+                    <span>Start Date</span><span id="detailsStartDate">—</span>
+                    <span>Completion Date</span><span id="detailsCompletionDate">—</span>
+                    <span>Favorite</span><span id="detailsFavorite">—</span>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <h4>📝 Notes / Key Takeaways</h4>
+                <p class="details-notes" id="detailsNotes">No notes added yet.</p>
+            </div>
+
+            <button class="details-edit-btn" onclick="editFromDetails()">✏️ Edit This Book</button>
         </div>
 
-        <div id="bookForm" style="display:none;">
-            <input type="text" id="bookName" placeholder="Book Name">
+        <!-- Edit Book Modal -->
+        <div id="bookModalOverlay" class="modal-overlay">
+            <div class="modal-box">
+                <h3>✏️ Edit Book</h3>
 
-            <input type="text" id="authorName" placeholder="Author Name">
+                <div class="modal-field">
+                    <label>Book Name</label>
+                    <input type="text" id="editBookName">
+                </div>
+                <div class="modal-field">
+                    <label>Author</label>
+                    <input type="text" id="editAuthorName">
+                </div>
+                <div class="modal-field">
+                    <label>Status</label>
+                    <select id="editStatus">
+                        <option value="To Read">📕 To Read</option>
+                        <option value="Reading">📖 Reading</option>
+                        <option value="Completed">✅ Completed</option>
+                    </select>
+                </div>
 
-            <select id="status">
-                <option value="reading" class="reading">📖 Reading</option>
-                <option value="completed" class="completed">✅ Completed</option>
-            </select>
+                <div class="modal-field">
+                    <label>My Rating</label>
+                    <div class="star-picker" id="starPicker">
+                        <span data-star="1">★</span><span data-star="2">★</span><span data-star="3">★</span><span data-star="4">★</span><span data-star="5">★</span>
+                    </div>
+                </div>
 
-            <button onclick="addBook()">Save</button>
+                <div class="modal-fav-row">
+                    <input type="checkbox" id="editFavorite">
+                    <label for="editFavorite" style="font-size:13px;color:#475569;font-weight:600;">⭐ Mark as Favorite</label>
+                </div>
+
+                <div class="modal-row">
+                    <div class="modal-field">
+                        <label>Start Date</label>
+                        <input type="date" id="editStartDate">
+                    </div>
+                    <div class="modal-field">
+                        <label>Completion Date</label>
+                        <input type="date" id="editCompletionDate">
+                    </div>
+                </div>
+
+                <div class="modal-field">
+                    <label>Reading Progress (%)</label>
+                    <input type="number" id="editProgress" min="0" max="100">
+                </div>
+
+                <div class="modal-field">
+                    <label>📝 Notes / Key Takeaways</label>
+                    <textarea id="editNotes" placeholder="What did you learn from this book?"></textarea>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="modal-delete" onclick="deleteFromModal()">🗑️ Delete</button>
+                    <div class="right-group">
+                        <button class="modal-cancel" onclick="closeBookModal()">Cancel</button>
+                        <button class="modal-save" onclick="saveBookEdit()">Save</button>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <div id="bookList"></div>
-
-
-    </div>
 
     <script>
 
-    let total = 0;
-    let reading = 0;
-    let completed = 0;
+    let allBooks = [];
+    let currentEditBookId = null;
+    let currentEditRating = 0;
+    let currentFilter = "all";
+    let currentView = localStorage.getItem("bookView") || "grid";
+
+    const READING_QUOTES = [
+        { text: "A room without books is like a body without a soul.", author: "Marcus Tullius Cicero" },
+        { text: "The more that you read, the more things you will know.", author: "Dr. Seuss" },
+        { text: "Today a reader, tomorrow a leader.", author: "Margaret Fuller" },
+        { text: "Books are a uniquely portable magic.", author: "Stephen King" },
+        { text: "Reading is to the mind what exercise is to the body.", author: "Joseph Addison" }
+    ];
+
+    let total = 0, reading = 0, completed = 0, toRead = 0;
+    let readingGoal = 12;
 
     let loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
 
@@ -355,192 +824,569 @@
         let banner = document.getElementById("noticeBanner");
         banner.textContent = message;
         banner.classList.add("show");
-
-        if(isWarning){
-            banner.classList.add("warn");
-        }
-        else{
-            banner.classList.remove("warn");
-        }
-
+        banner.classList.toggle("warn", !!isWarning);
         clearTimeout(banner._hideTimer);
-        banner._hideTimer = setTimeout(function(){
-            banner.classList.remove("show");
-        }, 3500);
+        banner._hideTimer = setTimeout(function(){ banner.classList.remove("show"); }, 3500);
     }
 
-    function showForm(){
+    function showRandomQuote(){
+        let q = READING_QUOTES[Math.floor(Math.random() * READING_QUOTES.length)];
+        document.getElementById("quoteText").textContent = '"' + q.text + '"';
+        document.getElementById("quoteAuthor").textContent = "— " + q.author;
+    }
+
+    function toggleBookForm(){
         let form = document.getElementById("bookForm");
-
-        if(form.style.display === "none"){
-            form.style.display = "flex";
-        }
-        else{
-            form.style.display = "none";
-        }
+        form.style.display = (form.style.display === "flex") ? "none" : "flex";
     }
 
-    function buildBookCard(bookId, bookName, authorName, status){
-        let spineColors = ['#2563EB','#7C3AED','#0891B2','#D97706','#DC2626','#059669','#DB2777','#4F46E5'];
+    function toggleGoalForm(){
+        let form = document.getElementById("goalForm");
+        let opening = form.style.display !== "flex";
+        form.style.display = opening ? "flex" : "none";
+        if(opening){ document.getElementById("goalInput").value = readingGoal; }
+    }
+
+    function setView(view){
+        currentView = view;
+        localStorage.setItem("bookView", view);
+        document.getElementById("bookList").classList.toggle("list-view", view === "list");
+        document.getElementById("gridViewBtn").classList.toggle("active", view === "grid");
+        document.getElementById("listViewBtn").classList.toggle("active", view === "list");
+        renderBookList();
+    }
+
+    function setFilter(filter){
+        currentFilter = filter;
+        document.querySelectorAll(".filter-pill").forEach(function(p){
+            p.classList.toggle("active", p.dataset.filter === filter);
+        });
+        renderBookList();
+    }
+
+    function updateStatCards(){
+        document.getElementById("total").textContent = total;
+        document.getElementById("reading").textContent = reading;
+        document.getElementById("completed").textContent = completed;
+        document.getElementById("toRead").textContent = toRead;
+    }
+
+    function getCompletedThisYear(){
+        let year = new Date().getFullYear();
+        return allBooks.filter(function(b){
+            return b.status === "Completed" && b.completion_date && b.completion_date.slice(0, 4) === String(year);
+        }).length;
+    }
+
+    function updateGoalDisplay(){
+        let year = new Date().getFullYear();
+        let completedThisYear = getCompletedThisYear();
+        let pct = readingGoal > 0 ? Math.min(100, Math.round((completedThisYear / readingGoal) * 100)) : 0;
+
+        document.getElementById("goalHeading").textContent = "🎯 " + year + " Reading Goal";
+        document.getElementById("goalBarFill").style.width = pct + "%";
+        document.getElementById("goalPct").textContent = pct + "%";
+        document.getElementById("goalLabel").textContent = completedThisYear + " of " + readingGoal + " books completed in " + year;
+    }
+
+    async function saveGoal(){
+        if(!loggedInUser){ showNotice("Please log in first", true); return; }
+        let newGoal = Number(document.getElementById("goalInput").value);
+        if(!newGoal || newGoal <= 0){ showNotice("Please enter a valid goal", true); return; }
+
+        try{
+            let response = await fetch("book.php", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "setGoal", userId: loggedInUser.id, goal: newGoal })
+            });
+            let result = await response.json();
+            if(result.success){
+                readingGoal = newGoal;
+                updateGoalDisplay();
+                toggleGoalForm();
+                showNotice("🎯 Reading goal updated", false);
+            } else { showNotice(result.message, true); }
+        } catch(error){ showNotice("Could not update goal. Please try again.", true); }
+    }
+
+    function statusClass(status){
+        if(status === "Completed") return "completed";
+        if(status === "Reading") return "reading";
+        return "to-read";
+    }
+    function statusIcon(status){
+        if(status === "Completed") return "✅ Completed";
+        if(status === "Reading") return "📖 Reading";
+        return "📕 To Read";
+    }
+    function progressColor(pct){
+        if(pct >= 100) return "linear-gradient(90deg,#22C55E,#4ADE80)";
+        if(pct > 0) return "linear-gradient(90deg,#3B82F6,#60A5FA)";
+        return "linear-gradient(90deg,#F59E0B,#FBBF24)";
+    }
+    function starDisplay(rating){
+        if(!rating || rating <= 0) return "";
+        return "★".repeat(rating) + "☆".repeat(5 - rating);
+    }
+    function formatDate(d){
+        if(!d) return "";
+        let parts = d.split("-");
+        if(parts.length !== 3) return d;
+        return parts[2] + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(parts[1],10)-1] + " " + parts[0];
+    }
+
+    function buildBookCard(book){
+        // guard against null/unexpected status values (e.g. older rows saved
+        // before "To Read" existed) so one bad record can't break rendering
+        let status = ["To Read", "Reading", "Completed"].includes(book.status) ? book.status : "To Read";
+
         let card = document.createElement("div");
-        card.className = "book-card";
-        card.dataset.id = bookId;
+        card.className = "book-card status-" + status.replace(" ", "-");
+        card.dataset.id = book.id;
 
-        let statusText = status === "Reading" ? "📖 Reading" : "✅ Completed";
-        let statusClass = status === "Reading" ? "reading" : "completed";
-        let spineColor = status === "Completed" ? "#059669" : spineColors[Math.floor(Math.random()*spineColors.length)];
+        let progress = parseInt(book.progress_percent, 10) || 0;
+        let dateChips = "";
+        if(book.start_date) dateChips += '<span class="date-chip">▶ ' + formatDate(book.start_date) + '</span>';
+        if(book.completion_date) dateChips += '<span class="date-chip">✅ ' + formatDate(book.completion_date) + '</span>';
 
-        let spine = document.createElement("div");
-        spine.className = "book-spine";
-        spine.style.background = spineColor;
-        card.appendChild(spine);
+        card.innerHTML = `
+            <button class="fav-btn ${book.is_favorite == 1 ? 'active' : ''}" title="Toggle favorite">${book.is_favorite == 1 ? '★' : '☆'}</button>
+            <button class="edit-icon-btn" title="Edit book">✏️</button>
+            <div class="book-info">
+                <div class="book-title">📚 ${book.book_name || "Untitled"}</div>
+                <div class="author">✍️ ${book.author_name || "Unknown author"}</div>
+                <div class="star-row ${book.rating > 0 ? '' : 'empty'}">${starDisplay(book.rating)}</div>
+                <div class="date-chips">${dateChips}</div>
+                <div class="progress-row">
+                    <div class="book-progress-bg"><div class="book-progress-fill" style="width:${progress}%;background:${progressColor(progress)}"></div></div>
+                    <span class="progress-pct-label">${progress}%</span>
+                </div>
+            </div>
+            <div class="book-actions">
+                <span class="status ${statusClass(status)}">${statusIcon(status)}</span>
+            </div>
+        `;
 
-        let body = document.createElement("div");
-        body.className = "book-body";
-        body.innerHTML = '<div class="book-icon">📖</div>'
-            + '<div class="book-title-text">' + bookName + '</div>'
-            + '<div class="author">✍️ ' + authorName + '</div>'
-            + '<span class="status ' + statusClass + '">' + statusText + '</span>';
-        card.appendChild(body);
+        let actionsDiv = card.querySelector(".book-actions");
 
-        if(status === "Reading"){
-            let doneBtn = document.createElement("button");
-            doneBtn.className = "mark-done-btn";
-            doneBtn.innerText = "Mark as Completed";
-            doneBtn.onclick = async function(){
-                try{
-                    let response = await fetch("book.php", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ action: "complete", bookId: card.dataset.id })
-                    });
-                    let result = await response.json();
-                    if(result.success){
-                        let s = card.querySelector(".status");
-                        s.textContent = "✅ Completed";
-                        s.classList.remove("reading");
-                        s.classList.add("completed");
-                        spine.style.background = "#059669";
-                        reading--; completed++;
-                        document.getElementById("reading").textContent = reading;
-                        document.getElementById("completed").textContent = completed;
-                        doneBtn.remove();
-                    } else { showNotice(result.message, true); }
-                } catch(e){ showNotice("Could not update book.", true); }
-            };
-            body.appendChild(doneBtn);
+        if(status === "To Read"){
+            let startBtn = document.createElement("button");
+            startBtn.className = "action-btn start-btn";
+            startBtn.textContent = "▶ Start";
+            startBtn.onclick = function(e){ e.stopPropagation(); quickStartReading(book.id); };
+            actionsDiv.appendChild(startBtn);
         }
+        else if(status === "Reading"){
+            let doneBtn = document.createElement("button");
+            doneBtn.className = "action-btn done-btn";
+            doneBtn.textContent = "✅ Complete";
+            doneBtn.onclick = function(e){ e.stopPropagation(); quickComplete(book.id); };
+            actionsDiv.appendChild(doneBtn);
+        }
+
+        card.querySelector(".fav-btn").onclick = function(e){
+            e.stopPropagation();
+            quickToggleFavorite(book.id);
+        };
+
+        card.querySelector(".edit-icon-btn").onclick = function(e){
+            e.stopPropagation();
+            openBookModal(book.id);
+        };
+
+        // clicking anywhere else on the card opens the read-only details panel;
+        // editing is a deliberate action via the ✏️ icon or the panel's Edit button
+        card.onclick = function(){ openDetailsPanel(book.id); };
+
         return card;
     }
 
-    async function loadBooks(){
+    async function quickStartReading(bookId){
+        try{
+            let response = await fetch("book.php", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "startReading", bookId: bookId })
+            });
+            let result = await response.json();
+            if(result.success){
+                let book = allBooks.find(function(b){ return b.id == bookId; });
+                if(book){
+                    book.status = "Reading";
+                    if(!book.start_date) book.start_date = new Date().toISOString().slice(0,10);
+                    toRead--; reading++;
+                    updateStatCards();
+                    renderBookList();
+                }
+            } else { showNotice(result.message, true); }
+        } catch(error){ showNotice("Could not update book.", true); }
+    }
 
-        if(!loggedInUser){
+    async function quickComplete(bookId){
+        try{
+            let response = await fetch("book.php", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "complete", bookId: bookId })
+            });
+            let result = await response.json();
+            if(result.success){
+                let book = allBooks.find(function(b){ return b.id == bookId; });
+                if(book){
+                    book.status = "Completed";
+                    book.completion_date = new Date().toISOString().slice(0,10);
+                    book.progress_percent = 100;
+                    reading--; completed++;
+                    updateStatCards();
+                    updateGoalDisplay();
+                    renderBookList();
+                }
+            } else { showNotice(result.message, true); }
+        } catch(error){ showNotice("Could not update book.", true); }
+    }
+
+    async function quickToggleFavorite(bookId){
+        try{
+            let response = await fetch("book.php", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "toggleFavorite", bookId: bookId })
+            });
+            let result = await response.json();
+            if(result.success){
+                let book = allBooks.find(function(b){ return b.id == bookId; });
+                if(book){
+                    book.is_favorite = result.isFavorite ? 1 : 0;
+                    renderBookList();
+                }
+            }
+        } catch(error){ showNotice("Could not update favorite.", true); }
+    }
+
+    // ── BOOK DETAILS SIDE PANEL (read-only view, opened by clicking a card) ──
+    let currentDetailsBookId = null;
+
+    function openDetailsPanel(bookId){
+        let book = allBooks.find(function(b){ return b.id == bookId; });
+        if(!book) return;
+
+        currentDetailsBookId = bookId;
+
+        let status = ["To Read", "Reading", "Completed"].includes(book.status) ? book.status : "To Read";
+        let progress = parseInt(book.progress_percent, 10) || 0;
+
+        document.getElementById("detailsTitle").textContent = "📚 " + (book.book_name || "Untitled");
+        document.getElementById("detailsAuthor").textContent = "✍️ " + (book.author_name || "Unknown author");
+
+        let badge = document.getElementById("detailsStatusBadge");
+        badge.className = "status " + statusClass(status);
+        badge.textContent = statusIcon(status);
+
+        document.getElementById("detailsStars").textContent = starDisplay(book.rating);
+
+        document.getElementById("detailsProgressFill").style.width = progress + "%";
+        document.getElementById("detailsProgressFill").style.background = progressColor(progress);
+        document.getElementById("detailsProgressPct").textContent = progress + "%";
+
+        document.getElementById("detailsStartDate").textContent = book.start_date ? formatDate(book.start_date) : "—";
+        document.getElementById("detailsCompletionDate").textContent = book.completion_date ? formatDate(book.completion_date) : "—";
+        document.getElementById("detailsFavorite").textContent = book.is_favorite == 1 ? "⭐ Yes" : "No";
+
+        document.getElementById("detailsNotes").textContent =
+            (book.notes && book.notes.trim() !== "") ? book.notes : "No notes added yet.";
+
+        document.getElementById("detailsOverlay").classList.add("show");
+        document.getElementById("detailsPanel").classList.add("show");
+    }
+
+    function closeDetailsPanel(){
+        document.getElementById("detailsOverlay").classList.remove("show");
+        document.getElementById("detailsPanel").classList.remove("show");
+        currentDetailsBookId = null;
+    }
+
+    function editFromDetails(){
+        let bookId = currentDetailsBookId;
+        closeDetailsPanel();
+        if(bookId) openBookModal(bookId);
+    }
+
+    document.getElementById("detailsOverlay").onclick = closeDetailsPanel;
+
+    // ── EDIT BOOK MODAL ──
+    function openBookModal(bookId){
+        let book = allBooks.find(function(b){ return b.id == bookId; });
+        if(!book) return;
+
+        currentEditBookId = bookId;
+        currentEditRating = parseInt(book.rating, 10) || 0;
+
+        document.getElementById("editBookName").value = book.book_name;
+        document.getElementById("editAuthorName").value = book.author_name || "";
+        document.getElementById("editStatus").value = book.status;
+        document.getElementById("editFavorite").checked = book.is_favorite == 1;
+        document.getElementById("editStartDate").value = book.start_date || "";
+        document.getElementById("editCompletionDate").value = book.completion_date || "";
+        document.getElementById("editProgress").value = parseInt(book.progress_percent, 10) || 0;
+        document.getElementById("editNotes").value = book.notes || "";
+
+        renderStarPicker();
+        document.getElementById("bookModalOverlay").classList.add("show");
+    }
+
+    function closeBookModal(){
+        document.getElementById("bookModalOverlay").classList.remove("show");
+        currentEditBookId = null;
+    }
+
+    function renderStarPicker(){
+        document.querySelectorAll("#starPicker span").forEach(function(star){
+            let val = parseInt(star.dataset.star, 10);
+            star.classList.toggle("filled", val <= currentEditRating);
+        });
+    }
+
+    document.getElementById("starPicker").addEventListener("click", function(e){
+        if(e.target.dataset.star){
+            currentEditRating = parseInt(e.target.dataset.star, 10);
+            renderStarPicker();
+        }
+    });
+
+    async function saveBookEdit(){
+        if(!currentEditBookId) return;
+
+        let bookName = document.getElementById("editBookName").value.trim();
+        if(bookName === ""){ showNotice("Book name cannot be empty", true); return; }
+
+        let payload = {
+            action: "update",
+            bookId: currentEditBookId,
+            bookName: bookName,
+            authorName: document.getElementById("editAuthorName").value.trim(),
+            status: document.getElementById("editStatus").value,
+            rating: currentEditRating,
+            isFavorite: document.getElementById("editFavorite").checked,
+            startDate: document.getElementById("editStartDate").value,
+            completionDate: document.getElementById("editCompletionDate").value,
+            progressPercent: Number(document.getElementById("editProgress").value) || 0,
+            notes: document.getElementById("editNotes").value.trim()
+        };
+
+        try{
+            let response = await fetch("book.php", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            let result = await response.json();
+
+            if(result.success){
+                let book = allBooks.find(function(b){ return b.id == currentEditBookId; });
+                if(book){
+                    let oldStatus = book.status;
+
+                    // mirror book.php's logic: a book marked Completed with no
+                    // completion date explicitly chosen defaults to today
+                    let resolvedCompletionDate = payload.completionDate || null;
+                    if(payload.status === "Completed" && !resolvedCompletionDate){
+                        resolvedCompletionDate = new Date().toISOString().slice(0, 10);
+                    }
+
+                    Object.assign(book, {
+                        book_name: payload.bookName,
+                        author_name: payload.authorName,
+                        status: payload.status,
+                        rating: payload.rating,
+                        is_favorite: payload.isFavorite ? 1 : 0,
+                        start_date: payload.startDate || null,
+                        completion_date: resolvedCompletionDate,
+                        progress_percent: payload.progressPercent,
+                        notes: payload.notes
+                    });
+
+                    if(oldStatus !== payload.status){
+                        if(oldStatus === "To Read") toRead--;
+                        else if(oldStatus === "Reading") reading--;
+                        else completed--;
+
+                        if(payload.status === "To Read") toRead++;
+                        else if(payload.status === "Reading") reading++;
+                        else completed++;
+
+                        updateStatCards();
+                    }
+
+                    // always refresh the goal, even if only the completion
+                    // date changed (status staying the same) -- that alone
+                    // can move a book in or out of "this year"
+                    updateGoalDisplay();
+                }
+
+                renderBookList();
+                closeBookModal();
+                showNotice("✅ Book updated", false);
+            } else { showNotice(result.message, true); }
+        } catch(error){ showNotice("Could not save changes. Please try again.", true); }
+    }
+
+    async function deleteFromModal(){
+        if(!currentEditBookId) return;
+        let book = allBooks.find(function(b){ return b.id == currentEditBookId; });
+        if(!book) return;
+
+        if(!confirm('Delete "' + book.book_name + '"? This cannot be undone.')){
             return;
         }
 
         try{
             let response = await fetch("book.php", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "get", userId: loggedInUser.id })
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "delete", bookId: currentEditBookId })
             });
-
             let result = await response.json();
 
             if(result.success){
+                total--;
+                if(book.status === "Reading") reading--;
+                else if(book.status === "Completed") completed--;
+                else toRead--;
 
-                let bookList = document.getElementById("bookList");
-                bookList.innerHTML = "";
+                allBooks = allBooks.filter(function(b){ return b.id != currentEditBookId; });
 
-                total = 0;
-                reading = 0;
-                completed = 0;
+                updateStatCards();
+                updateGoalDisplay();
+                renderBookList();
+                closeBookModal();
+                showNotice("🗑️ Book deleted", false);
+            } else { showNotice(result.message, true); }
+        } catch(error){ showNotice("Could not delete book. Please try again.", true); }
+    }
 
-                result.books.forEach(function(book){
-                    let card = buildBookCard(book.id, book.book_name, book.author_name, book.status);
-                    bookList.appendChild(card);
+    // ── FILTER + SORT + RENDER (single continuous list, no pagination) ──
+    function renderBookList(){
+        let searchTerm = document.getElementById("searchBox").value.trim().toLowerCase();
+        let sortBy = document.getElementById("sortSelect").value;
 
-                    total++;
-                    if(book.status === "Reading"){
-                        reading++;
-                    }
-                    else{
-                        completed++;
+        let filtered = allBooks.filter(function(book){
+            let matchesSearch = searchTerm === "" ||
+                (book.book_name + " " + (book.author_name||"")).toLowerCase().includes(searchTerm);
+
+            let matchesFilter = true;
+            if(currentFilter === "favorites") matchesFilter = book.is_favorite == 1;
+            else if(currentFilter !== "all") matchesFilter = book.status === currentFilter;
+
+            return matchesSearch && matchesFilter;
+        });
+
+        filtered.sort(function(a, b){
+            if(sortBy === "title") return a.book_name.localeCompare(b.book_name);
+            if(sortBy === "author") return (a.author_name||"").localeCompare(b.author_name||"");
+            if(sortBy === "progress") return (b.progress_percent||0) - (a.progress_percent||0);
+            return b.id - a.id; // dateAdded, newest first
+        });
+
+        let bookList = document.getElementById("bookList");
+        bookList.innerHTML = "";
+        filtered.forEach(function(book){
+            try{
+                bookList.appendChild(buildBookCard(book));
+            }
+            catch(err){
+                // one bad record should never take the rest of the shelf down with it
+                console.error("Could not render book:", book, err);
+            }
+        });
+
+        document.getElementById("emptyState").style.display = (allBooks.length === 0) ? "block" : "none";
+        document.getElementById("noResults").style.display = (allBooks.length > 0 && filtered.length === 0) ? "block" : "none";
+    }
+
+    async function loadBooks(){
+        if(!loggedInUser) return;
+
+        try{
+            let response = await fetch("book.php", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get", userId: loggedInUser.id })
+            });
+            let result = await response.json();
+
+            if(result.success){
+                allBooks = result.books;
+
+                // normalize once here so every downstream feature (cards,
+                // stats, sort, filter) always sees a valid, consistent status
+                allBooks.forEach(function(b){
+                    if(!["To Read", "Reading", "Completed"].includes(b.status)){
+                        b.status = "To Read";
                     }
                 });
 
-                document.getElementById("total").textContent = total;
-                document.getElementById("reading").textContent = reading;
-                document.getElementById("completed").textContent = completed;
+                readingGoal = result.readingGoal || 12;
+
+                total = allBooks.length;
+                reading = allBooks.filter(function(b){ return b.status === "Reading"; }).length;
+                completed = allBooks.filter(function(b){ return b.status === "Completed"; }).length;
+                toRead = allBooks.filter(function(b){ return b.status === "To Read"; }).length;
+
+                updateStatCards();
+                updateGoalDisplay();
+                setView(currentView);
             }
-        }
-        catch(error){
-            showNotice("Could not load books.", true);
-        }
+        } catch(error){ showNotice("Could not load books.", true); }
     }
 
     async function addBook(){
-
-        if(!loggedInUser){
-            showNotice("Please log in to add books", true);
-            return;
-        }
+        if(!loggedInUser){ showNotice("Please log in to add books", true); return; }
 
         let bookName = document.getElementById("bookName").value.trim();
         let authorName = document.getElementById("authorName").value.trim();
         let status = document.getElementById("status").value;
 
-        if(bookName === "" || authorName === ""){
-            showNotice("Please fill all fields", true);
-            return;
-        }
-
-        let statusForDB = status === "reading" ? "Reading" : "Completed";
+        if(bookName === ""){ showNotice("Please enter a book name", true); return; }
 
         try{
             let response = await fetch("book.php", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "add", userId: loggedInUser.id, bookName, authorName, status: statusForDB })
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "add", userId: loggedInUser.id, bookName, authorName, status })
             });
-
             let result = await response.json();
 
             if(result.success){
-
-                let card = buildBookCard(result.bookId, bookName, authorName, statusForDB);
-                document.getElementById("bookList").appendChild(card);
+                let today = new Date().toISOString().slice(0,10);
+                allBooks.unshift({
+                    id: result.bookId,
+                    book_name: bookName,
+                    author_name: authorName,
+                    status: status,
+                    is_favorite: 0,
+                    rating: 0,
+                    start_date: status !== "To Read" ? today : null,
+                    completion_date: status === "Completed" ? today : null,
+                    progress_percent: status === "Completed" ? 100 : 0,
+                    notes: ""
+                });
 
                 total++;
-                if(statusForDB === "Reading"){
-                    reading++;
-                }
-                else{
-                    completed++;
-                }
+                if(status === "Reading") reading++;
+                else if(status === "Completed") completed++;
+                else toRead++;
 
-                document.getElementById("total").textContent = total;
-                document.getElementById("reading").textContent = reading;
-                document.getElementById("completed").textContent = completed;
+                updateStatCards();
+                updateGoalDisplay();
+                renderBookList();
 
                 document.getElementById("bookName").value = "";
                 document.getElementById("authorName").value = "";
-                document.getElementById("bookForm").style.display = "none";
-            }
-            else{
-                showNotice(result.message, true);
-            }
-        }
-        catch(error){
-            showNotice("Could not add book. Please try again.", true);
-        }
+                document.getElementById("status").selectedIndex = 0;
+                toggleBookForm();
+            } else { showNotice(result.message, true); }
+        } catch(error){ showNotice("Could not add book. Please try again.", true); }
     }
 
+    showRandomQuote();
     loadBooks();
 
-</script>
-<script src="auth-nav.js"></script>
+    </script>
+    <script src="auth-nav.js"></script>
+    <script src="Extera.js"></script>
 
-</body>
+    </body>
 </html>

@@ -81,6 +81,7 @@ create table users (
     username varchar(50) unique not null,
     email varchar(100) unique not null,
     password varchar(255) not null,
+    reading_goal int default 12,   -- Book Tracker: target books to read this year
     created_at timestamp default current_timestamp
 );
 
@@ -100,7 +101,13 @@ create table books (
     user_id bigint not null references users(id) on delete cascade,
     book_name varchar(255) not null,
     author_name varchar(255),
-    status varchar(20) default 'Reading' check (status in ('Reading','Completed')),
+    status varchar(20) default 'To Read' check (status in ('To Read','Reading','Completed')),
+    is_favorite tinyint(1) default 0,
+    rating tinyint default 0,          -- 0 = unrated, 1-5 stars
+    start_date date null,
+    completion_date date null,
+    progress_percent int default 0,
+    notes text null,
     created_at timestamp default current_timestamp
 );
 
