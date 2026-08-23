@@ -119,6 +119,7 @@ create table diary (
     mood varchar(30),
     entry_text text not null,
     entry_time varchar(10), -- HH:MM, set by diary.php when an entry is saved
+    tags varchar(255) null, -- space-separated hashtags, e.g. "#Productive #Learning"
     created_at timestamp default current_timestamp,
     -- one diary entry per user per day, matches your "only 1 entry/day" rule
     unique (user_id, entry_date)
