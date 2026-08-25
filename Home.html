@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="dailydesk-icon.ico">
-    <link rel="shortcut icon" type="image/png" href="dailydesk-icon.ico">
     <meta charset="UTF-8">
     <title>DailyDesk — Home</title>
     <style>
@@ -72,6 +70,16 @@
         .greeting-bg{ position:absolute; right:30px; bottom:-10px; font-size:100px; opacity:0.1; }
         .loading-shimmer{ color:rgba(255,255,255,0.5); font-size:14px; }
 
+        .about-btn{
+            position:absolute; top:20px; right:24px; z-index:2;
+            width:36px; height:36px; border-radius:50%;
+            background:rgba(255,255,255,0.15); border:1.5px solid rgba(255,255,255,0.45);
+            color:white; font-size:16px; font-weight:700; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            transition:0.2s;
+        }
+        .about-btn:hover{ background:rgba(255,255,255,0.3); transform:scale(1.08); }
+
         /* Stats grid */
         .stats-grid{
             display:grid;
@@ -127,6 +135,38 @@
         .task-list li:last-child{ border-bottom:none; }
         .task-dot{ width:8px; height:8px; border-radius:50%; background:#2563EB; flex-shrink:0; }
         .no-tasks{ color:#94A3B8; font-size:14px; font-style:italic; }
+
+        .empty-tasks-state{
+            text-align:center; padding:24px 10px; color:#94A3B8;
+        }
+        .empty-tasks-state .ets-icon{ font-size:34px; display:block; margin-bottom:8px; }
+        .empty-tasks-state .ets-title{ font-size:14px; font-weight:700; color:#15803D; }
+        .empty-tasks-state .ets-sub{ font-size:12px; color:#94A3B8; margin-top:3px; }
+
+        /* Weekly Productivity strip */
+        .week-strip{ display:flex; justify-content:space-between; gap:6px; }
+        .week-day{ display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; min-width:0; }
+        .week-dot{
+            width:28px; height:28px; border-radius:50%; box-sizing:border-box;
+            background:#F1F5F9; border:1.5px solid #E2E8F0;
+            display:flex; align-items:center; justify-content:center; font-size:11px;
+        }
+        .week-dot.done{ background:#DCFCE7; border-color:#22C55E; }
+        .week-dot.today{ border-color:#2563EB; }
+        .week-label{ font-size:10px; color:#94A3B8; font-weight:600; }
+        .week-strip-msg{ font-size:12px; color:#94A3B8; text-align:center; margin-top:10px; }
+
+        /* Quote of the day */
+        .quote-card{
+            text-align:center; background:linear-gradient(135deg,#EFF6FF,#F5F3FF);
+            border:1px solid #DBEAFE; margin-top:4px; margin-bottom:20px;
+        }
+        .quote-card .qc-icon{ font-size:26px; }
+        .quote-card .qc-text{
+            font-size:15px; font-style:italic; color:#1E293B;
+            max-width:650px; margin:10px auto; line-height:1.6;
+        }
+        .quote-card .qc-author{ font-size:13px; color:#64748B; font-weight:600; }
 
         /* Progress bar */
         .prog-wrap{ margin-top:12px; }
@@ -198,7 +238,6 @@
             <li><a href="todo.html">✅ Task</a></li>
             <li><a href="book.html">📚 Book</a></li>
             <li><a href="diary.html">📔 Diary</a></li>
-                <li><a href="#" onclick="openAbout();return false;" title="About DailyDesk" style="opacity:0.01;font-size:18px;padding:8px 12px;">ℹ️</a></li>
         </ul>
     </nav>
 </div>
@@ -207,6 +246,7 @@
 
     <!-- Greeting Hero -->
     <div class="greeting-hero">
+        <button class="about-btn" onclick="openAbout()" title="About DailyDesk">❓</button>
         <h2 id="greetingText">Good day! 👋</h2>
         <p id="greetingMsg">Loading your dashboard...</p>
         <div class="hero-time" id="heroTime"></div>
@@ -263,6 +303,13 @@
                     </div>
                     <div class="prog-bg"><div class="prog-fill books-fill" id="bookProgFill" style="width:0%"></div></div>
                 </div>
+            </div>
+
+            <!-- Weekly Productivity -->
+            <div class="dash-card" style="margin-bottom:20px;">
+                <h3>📊 Weekly Productivity</h3>
+                <div class="week-strip" id="weekStrip"></div>
+                <p class="week-strip-msg" id="weekStripMsg" style="display:none;"></p>
             </div>
 
             <!-- Shortcuts -->
@@ -322,6 +369,13 @@
                 <div style="font-size:13px;color:#334155;" id="diaryStatus">Loading...</div>
             </div>
         </div>
+    </div>
+
+    <!-- Quote of the Day -->
+    <div class="dash-card quote-card">
+        <span class="qc-icon">💭</span>
+        <p class="qc-text" id="quoteText">Loading today's quote...</p>
+        <p class="qc-author" id="quoteAuthor"></p>
     </div>
 </div>
 
@@ -403,11 +457,16 @@ async function loadDashboard(){
         document.getElementById('bookProgFill').style.width = bookPct + '%';
         document.getElementById('bookProgPct').textContent = bookPct + '%';
 
-        // Pending tasks
+        // Pending tasks (today only, per dashboard.php)
         let taskList = document.getElementById('pendingTasksList');
         taskList.innerHTML = '';
         if(data.recentTasks.length === 0){
-            taskList.innerHTML = '<li><span class="no-tasks">No pending tasks 🎉</span></li>';
+            taskList.innerHTML =
+                '<li style="border:none;padding:0;display:block;"><div class="empty-tasks-state">' +
+                '<span class="ets-icon">🎉</span>' +
+                '<div class="ets-title">All caught up!</div>' +
+                '<div class="ets-sub">No pending tasks for today.</div>' +
+                '</div></li>';
         } else {
             data.recentTasks.forEach(function(task){
                 let li = document.createElement('li');
@@ -431,7 +490,93 @@ async function loadDashboard(){
     }
 }
 
+// Weekly Productivity strip -- reuses Task Manager's existing 7-day streak
+// data (add-task.php), so no new backend logic needed for this widget
+async function loadWeekStrip(){
+    let loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+    if(!loggedInUser){ return; }
+
+    try{
+        let response = await fetch('add-task.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'getWeekStreak', userId: loggedInUser.id })
+        });
+        let result = await response.json();
+
+        if(result.success){
+            let strip = document.getElementById('weekStrip');
+            strip.innerHTML = '';
+            result.week.forEach(function(day){
+                let dayEl = document.createElement('div');
+                dayEl.className = 'week-day';
+                dayEl.innerHTML =
+                    '<div class="week-dot' + (day.completed ? ' done' : '') + (day.isToday ? ' today' : '') + '" title="' + day.date + '">' +
+                    (day.completed ? '✓' : '') + '</div>' +
+                    '<span class="week-label">' + day.label + '</span>';
+                strip.appendChild(dayEl);
+            });
+        }
+    }
+    catch(err){
+        document.getElementById('weekStripMsg').style.display = 'block';
+        document.getElementById('weekStripMsg').textContent = 'Could not load productivity data.';
+    }
+}
+
+// Quote of the Day -- same quote all day (based on day-of-year), naturally
+// cycles back to the start once the list runs out
+const DAILY_QUOTES = [
+    { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+    { text: "Well begun is half done.", author: "Aristotle" },
+    { text: "Small daily improvements are the key to staggering long-term results.", author: "James Clear" },
+    { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln" },
+    { text: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+    { text: "Productivity is never an accident. It is always the result of a commitment to excellence.", author: "Paul J. Meyer" },
+    { text: "Focus on being productive instead of busy.", author: "Tim Ferriss" },
+    { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+    { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+    { text: "A goal without a plan is just a wish.", author: "Antoine de Saint-Exupery" },
+    { text: "Your future is created by what you do today, not tomorrow.", author: "Robert Kiyosaki" },
+    { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+    { text: "Do the hard jobs first. The easy jobs will take care of themselves.", author: "Dale Carnegie" },
+    { text: "Either you run the day, or the day runs you.", author: "Jim Rohn" },
+    { text: "Amateurs sit and wait for inspiration. The rest of us just get up and go to work.", author: "Stephen King" },
+    { text: "The key is not to prioritize what's on your schedule, but to schedule your priorities.", author: "Stephen Covey" },
+    { text: "Action is the foundational key to all success.", author: "Pablo Picasso" },
+    { text: "Motivation is what gets you started. Habit is what keeps you going.", author: "Jim Ryun" },
+    { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+    { text: "You are never too old to set another goal or to dream a new dream.", author: "C.S. Lewis" },
+    { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+    { text: "What you get by achieving your goals is not as important as what you become.", author: "Zig Ziglar" },
+    { text: "Believe you can, and you're halfway there.", author: "Theodore Roosevelt" },
+    { text: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" },
+    { text: "The future depends on what you do today.", author: "Mahatma Gandhi" },
+    { text: "Progress, not perfection.", author: "Unknown" },
+    { text: "Dream big. Start small. Act now.", author: "Robin Sharma" },
+    { text: "Quality is not an act, it is a habit.", author: "Aristotle" },
+    { text: "Lost time is never found again.", author: "Benjamin Franklin" },
+    { text: "You don't need to see the whole staircase, just take the first step.", author: "Martin Luther King Jr." },
+    { text: "A little progress each day adds up to big results.", author: "Unknown" },
+    { text: "Never leave till tomorrow that which you can do today.", author: "Benjamin Franklin" },
+    { text: "Take care of your body. It's the only place you have to live.", author: "Jim Rohn" },
+    { text: "Consistency is what transforms average into excellence.", author: "Unknown" },
+    { text: "Read a little every day, and one day you'll have read a library.", author: "Unknown" }
+];
+
+function showDailyQuote(){
+    let start = new Date(new Date().getFullYear(), 0, 0);
+    let diff = new Date() - start;
+    let dayOfYear = Math.floor(diff / 86400000);
+    let quote = DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+
+    document.getElementById('quoteText').textContent = '"' + quote.text + '"';
+    document.getElementById('quoteAuthor').textContent = '— ' + quote.author;
+}
+
 loadDashboard();
+loadWeekStrip();
+showDailyQuote();
 </script>
 </body>
 </html>
