@@ -392,6 +392,55 @@
             color:white;
         }
 
+        .history-btn{
+            background:#EFF6FF;
+            color:#2563EB;
+            border:1px solid #BFDBFE;
+            padding:8px 14px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:14px;
+            font-weight:600;
+            transition:0.2s;
+        }
+        .history-btn:hover{
+            background:#2563EB;
+            color:white;
+        }
+
+        /* Payment History modal */
+        .history-overlay{
+            display:none;
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(15,23,42,0.5); z-index:2000;
+            justify-content:center; align-items:center; padding:20px; box-sizing:border-box;
+        }
+        .history-overlay.show{ display:flex; }
+
+        .history-box{
+            background:white; border-radius:16px; padding:28px;
+            width:480px; max-width:100%; max-height:80vh; overflow-y:auto;
+            box-shadow:0 20px 50px rgba(0,0,0,0.25);
+        }
+        .history-box h3{ margin:0 0 18px 0; color:#1E3A8A; }
+
+        .history-row{
+            display:flex; justify-content:space-between; align-items:center;
+            padding:13px 4px; border-bottom:1px solid #F1F5F9;
+        }
+        .history-row:last-child{ border-bottom:none; }
+        .history-month{ font-weight:700; color:#1E293B; font-size:14.5px; }
+        .history-count{ font-size:11.5px; color:#94A3B8; margin-top:2px; }
+        .history-amount{ font-weight:700; color:#DC2626; font-size:15px; }
+
+        .history-empty{ text-align:center; color:#94A3B8; padding:30px; font-style:italic; }
+
+        .history-close{
+            margin-top:18px; width:100%; background:#4a77d4; color:white; border:none;
+            padding:11px; border-radius:10px; cursor:pointer; font-weight:600; font-size:14px;
+        }
+        .history-close:hover{ background:#355FC0; }
+
         /* Custom confirmation modal */
         .confirm-overlay{
             display:none;
@@ -744,7 +793,7 @@
 
             <div class="stat-cards">
                 <div class="stat-card balance-card">
-                    <div class="stat-icon">💵</div>
+                    <div class="stat-icon">👛</div>
                     <div class="stat-info">
                         <span class="stat-label">Current Balance</span>
                         <span class="stat-value">₹<span id="balanceAmount">0</span></span>
@@ -838,8 +887,11 @@
                 <div class="transactions-card">
 
                     <div class="expense-heading-row">
-                        <h3 class="expense-heading">Recent Transactions</h3>
-                        <button class="delete-all-btn" id="deleteAllBtn" onclick="askDeleteAll()" style="display:none;">🗑️ Delete All</button>
+                        <h3 class="expense-heading">This Month's Transactions</h3>
+                        <div style="display:flex;gap:10px;">
+                            <button class="history-btn" onclick="openHistory()">📜 History</button>
+                            <button class="delete-all-btn" id="deleteAllBtn" onclick="askDeleteAll()" style="display:none;">🗑️ Clear This Month</button>
+                        </div>
                     </div>
 
                     <div class="expense-table-wrap" id="tableWrap" style="display:none;">
@@ -871,11 +923,20 @@
     <!-- Custom confirmation popup for Delete All Expenses -->
     <div id="confirmOverlay" class="confirm-overlay">
         <div class="confirm-box">
-            <p>⚠️ Make sure to delete expenses?</p>
+            <p>⚠️ Clear all of THIS MONTH's expenses? Past months in History won't be touched.</p>
             <div class="confirm-buttons">
                 <button class="confirm-yes" onclick="confirmDeleteAll()">Yes</button>
                 <button class="confirm-no" onclick="closeConfirm()">No</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Payment History (past months' spending) -->
+    <div id="historyOverlay" class="history-overlay">
+        <div class="history-box">
+            <h3>📜 Payment History</h3>
+            <div id="historyList"></div>
+            <button class="history-close" onclick="closeHistory()">Close</button>
         </div>
     </div>
 
@@ -912,7 +973,7 @@
     const SMART_TIPS = [
         "Track small expenses daily. They make the biggest difference!",
         "Set aside a little into Savings before you spend, not after.",
-        "Review your Recent Transactions weekly to spot spending patterns.",
+        "Review This Month's Transactions weekly to spot spending patterns.",
         "A rupee saved today is worth more than a rupee spent on impulse."
     ];
 
@@ -1266,6 +1327,57 @@
         document.getElementById("confirmOverlay").classList.remove("show");
     }
 
+    const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+    async function openHistory(){
+        document.getElementById("historyOverlay").classList.add("show");
+        let listEl = document.getElementById("historyList");
+        listEl.innerHTML = '<p class="history-empty">Loading...</p>';
+
+        if(!loggedInUser){
+            listEl.innerHTML = '<p class="history-empty">Please log in to view history.</p>';
+            return;
+        }
+
+        try{
+            let response = await fetch("money.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "getMonthlyHistory", userId: loggedInUser.id })
+            });
+            let result = await response.json();
+
+            if(result.success){
+                if(result.history.length === 0){
+                    listEl.innerHTML = '<p class="history-empty">No spending history yet.</p>';
+                    return;
+                }
+
+                listEl.innerHTML = "";
+                result.history.forEach(function(row){
+                    let monthLabel = MONTH_NAMES[row.mo - 1] + " " + row.yr;
+                    let div = document.createElement("div");
+                    div.className = "history-row";
+                    div.innerHTML =
+                        '<div><div class="history-month">' + monthLabel + '</div>' +
+                        '<div class="history-count">' + row.cnt + (row.cnt == 1 ? ' transaction' : ' transactions') + '</div></div>' +
+                        '<div class="history-amount">₹' + Number(row.total).toFixed(2) + '</div>';
+                    listEl.appendChild(div);
+                });
+            }
+            else{
+                listEl.innerHTML = '<p class="history-empty">Could not load history.</p>';
+            }
+        }
+        catch(error){
+            listEl.innerHTML = '<p class="history-empty">Could not load history.</p>';
+        }
+    }
+
+    function closeHistory(){
+        document.getElementById("historyOverlay").classList.remove("show");
+    }
+
     async function confirmDeleteAll(){
 
         if(!loggedInUser){
@@ -1292,6 +1404,7 @@
                 renderDonut();
                 expenseCount = 0;
                 closeConfirm();
+                showNotice("✅ This month's expenses cleared. Past months are safe in History.", false);
             }
             else{
                 showNotice(result.message, true);

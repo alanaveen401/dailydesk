@@ -75,7 +75,7 @@ if ($action === "add") {
     if ($stmt->execute()) {
         echo json_encode(["success" => true, "bookId" => $stmt->insert_id]);
     } else {
-        echo json_encode(["success" => false, "message" => "Could not add book"]);
+        echo json_encode(["success" => false, "message" => "Could not add book: " . $stmt->error]);
     }
 
     $stmt->close();

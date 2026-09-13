@@ -17,12 +17,25 @@ if ($action === "get") {
     $balance = $balanceResult->num_rows > 0 ? $balanceResult->fetch_assoc()["amount"] : 0;
     $balanceStmt->close();
 
-    $stmt = $conn->prepare("SELECT id, amount, category, expense_name FROM transactions WHERE user_id = ? AND transaction_type = 'Expense' ORDER BY id ASC");
+    // ── Only THIS MONTH's expenses -- used for the visible list, the
+    // category donut chart, AND the "This Month" total below. One query,
+    // one source of truth, so these three things can never drift apart. ──
+    $stmt = $conn->prepare(
+        "SELECT id, amount, category, expense_name FROM transactions
+         WHERE user_id = ? AND transaction_type = 'Expense'
+         AND MONTH(transaction_date) = MONTH(CURDATE())
+         AND YEAR(transaction_date) = YEAR(CURDATE())
+         ORDER BY id ASC"
+    );
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     $result = $stmt->get_result();
     $expenses = [];
-    while ($row = $result->fetch_assoc()) { $expenses[] = $row; }
+    $totalExpensesThisMonth = 0;
+    while ($row = $result->fetch_assoc()) {
+        $expenses[] = $row;
+        $totalExpensesThisMonth += (float)$row["amount"];
+    }
     $stmt->close();
 
     $savingsStmt = $conn->prepare("SELECT amount FROM savings WHERE user_id = ?");
@@ -31,19 +44,6 @@ if ($action === "get") {
     $savingsResult = $savingsStmt->get_result();
     $savings = $savingsResult->num_rows > 0 ? $savingsResult->fetch_assoc()["amount"] : 0;
     $savingsStmt->close();
-
-    // total expenses for the current calendar month, used by the "Expenses
-    // This Month" stat card on the dashboard
-    $monthStmt = $conn->prepare(
-        "SELECT COALESCE(SUM(amount), 0) AS total FROM transactions
-         WHERE user_id = ? AND transaction_type = 'Expense'
-         AND MONTH(transaction_date) = MONTH(CURDATE())
-         AND YEAR(transaction_date) = YEAR(CURDATE())"
-    );
-    $monthStmt->bind_param("i", $userId);
-    $monthStmt->execute();
-    $totalExpensesThisMonth = $monthStmt->get_result()->fetch_assoc()["total"];
-    $monthStmt->close();
 
     $conn->close();
 
@@ -121,7 +121,14 @@ if ($action === "addExpense") {
 if ($action === "deleteExpenses") {
     $userId = $data["userId"] ?? "";
     if ($userId === "") { echo json_encode(["success" => false, "message" => "Missing user"]); exit; }
-    $stmt = $conn->prepare("DELETE FROM transactions WHERE user_id = ? AND transaction_type = 'Expense'");
+
+    // scoped to THIS MONTH only -- this button clears the current visible
+    // list, it must never touch past months sitting in History
+    $stmt = $conn->prepare(
+        "DELETE FROM transactions WHERE user_id = ? AND transaction_type = 'Expense'
+         AND MONTH(transaction_date) = MONTH(CURDATE())
+         AND YEAR(transaction_date) = YEAR(CURDATE())"
+    );
     $stmt->bind_param("i", $userId);
     echo json_encode(["success" => $stmt->execute()]);
     $stmt->close(); $conn->close(); exit;
@@ -163,6 +170,30 @@ if ($action === "addSavings") {
         echo json_encode(["success" => false, "message" => "Could not update savings"]);
     }
     $stmt->close(); $conn->close(); exit;
+}
+
+if ($action === "getMonthlyHistory") {
+    $userId = $data["userId"] ?? "";
+    if ($userId === "") { echo json_encode(["success" => false, "message" => "Missing user"]); exit; }
+
+    $stmt = $conn->prepare(
+        "SELECT YEAR(transaction_date) AS yr, MONTH(transaction_date) AS mo,
+                SUM(amount) AS total, COUNT(*) AS cnt
+         FROM transactions
+         WHERE user_id = ? AND transaction_type = 'Expense'
+         GROUP BY YEAR(transaction_date), MONTH(transaction_date)
+         ORDER BY yr DESC, mo DESC"
+    );
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $history = [];
+    while ($row = $result->fetch_assoc()) { $history[] = $row; }
+    $stmt->close();
+    $conn->close();
+
+    echo json_encode(["success" => true, "history" => $history]);
+    exit;
 }
 
 echo json_encode(["success" => false, "message" => "Invalid request"]);

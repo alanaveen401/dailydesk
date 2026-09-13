@@ -1,5 +1,9 @@
 <?php
 
+// XAMPP's default PHP timezone is often UTC/system-default, not IST --
+// force it explicitly so entry dates/times always match real Indian time
+date_default_timezone_set('Asia/Kolkata');
+
 header("Content-Type: application/json");
 require "conn.php";
 
