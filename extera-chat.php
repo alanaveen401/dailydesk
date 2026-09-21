@@ -1,387 +1,265 @@
 <?php
 
-// ============================================================
-// Extera — AI assistant backend.
-// Talks to Gemini (free tier, Flash models) and gives it scoped,
-// read-only access to the logged-in user's own DailyDesk data via
-// function calling. Gemini decides when it needs to look something
-// up; this file is the only thing that actually touches the database.
-//
-// IMPORTANT: $userId always comes from the original request made by
-// the logged-in browser session, never from anything Gemini itself
-// returns. The model can ask "what are this user's tasks" but it can
-// never choose WHICH user — that's enforced here, not by the model.
-// ============================================================
-
-// catch any stray PHP notice/warning text so it can never leak in front
-// of our json_encode() below and break the response the browser reads
-ob_start();
-
 header("Content-Type: application/json");
 require "conn.php";
 require "gemini-config.php";
 
 $data = json_decode(file_get_contents("php://input"), true);
-$userMessage = trim($data["message"] ?? "");
 $userId = $data["userId"] ?? "";
-$username = trim($data["username"] ?? "");
-$history = $data["history"] ?? [];
+$message = trim($data["message"] ?? "");
+$history = $data["history"] ?? []; // last few {role: 'user'|'model', text} turns, for short-term context
 
-if ($userMessage === "" || $userId === "") {
-    ob_end_clean();
-    echo json_encode(["success" => false, "message" => "Missing message or user"]);
+if ($userId === "" || $message === "") {
+    echo json_encode(["success" => false, "reply" => "Something went wrong on my end -- try sending that again."]);
     exit;
 }
 
-if (GEMINI_API_KEY === "PUT_YOUR_FREE_GEMINI_API_KEY_HERE") {
-    ob_end_clean();
-    echo json_encode([
-        "success" => true,
-        "reply" => "Extera isn't connected yet — add a free Gemini API key in gemini-config.php to turn me on."
-    ]);
-    exit;
-}
+// ── Gather a live, accurate snapshot of the user's real data ──
+function getUserContext($conn, $userId) {
+    $ctx = [];
 
-if (!function_exists("curl_init")) {
-    ob_end_clean();
-    echo json_encode([
-        "success" => false,
-        "message" => "PHP's curl extension is not enabled on this server. Open php.ini, remove the semicolon in front of extension=curl, and restart Apache."
-    ]);
-    exit;
-}
-
-// ------------------------------------------------------------
-// Data-access functions Gemini is allowed to call.
-// All of them are read-only and always scoped to $userId.
-// ------------------------------------------------------------
-
-function exteraGetTasks($conn, $userId){
-
-    $stmt = $conn->prepare("SELECT task_name, status FROM tasks WHERE user_id = ? AND DATE(created_at) = CURDATE() ORDER BY id ASC");
+    // Tasks (today)
+    $stmt = $conn->prepare("SELECT status, task_name FROM tasks WHERE user_id = ? AND DATE(created_at) = CURDATE()");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
-    $result = $stmt->get_result();
-
-    $tasks = [];
-    while ($row = $result->fetch_assoc()) {
-        $tasks[] = $row;
+    $res = $stmt->get_result();
+    $taskTotal = 0; $taskDone = 0; $pendingNames = [];
+    while ($row = $res->fetch_assoc()) {
+        $taskTotal++;
+        if ($row["status"] === "Completed") { $taskDone++; }
+        else { $pendingNames[] = $row["task_name"]; }
     }
     $stmt->close();
+    $ctx["tasks_today_total"] = $taskTotal;
+    $ctx["tasks_today_completed"] = $taskDone;
+    $ctx["tasks_today_pending"] = $taskTotal - $taskDone;
+    $ctx["tasks_pending_list"] = $pendingNames;
 
-    return ["today_tasks" => $tasks, "count" => count($tasks)];
-}
-
-function exteraGetBooks($conn, $userId){
-
-    $stmt = $conn->prepare("SELECT book_name, author_name, status FROM books WHERE user_id = ? ORDER BY id DESC");
+    // Books
+    $stmt = $conn->prepare("SELECT status FROM books WHERE user_id = ?");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
-    $result = $stmt->get_result();
-
-    $books = [];
-    while ($row = $result->fetch_assoc()) {
-        $books[] = $row;
+    $res = $stmt->get_result();
+    $bTotal = 0; $bRead = 0; $bReading = 0; $bToRead = 0;
+    while ($row = $res->fetch_assoc()) {
+        $bTotal++;
+        if ($row["status"] === "Completed") { $bRead++; }
+        elseif ($row["status"] === "Reading") { $bReading++; }
+        else { $bToRead++; }
     }
     $stmt->close();
+    $ctx["books_total"] = $bTotal;
+    $ctx["books_completed"] = $bRead;
+    $ctx["books_reading"] = $bReading;
+    $ctx["books_to_read"] = $bToRead;
 
-    return ["books" => $books, "count" => count($books)];
-}
-
-function exteraGetDiaryEntries($conn, $userId, $limit){
-
-    $limit = (int)$limit;
-    if ($limit <= 0) { $limit = 5; }
-    if ($limit > 20) { $limit = 20; }
-
-    $stmt = $conn->prepare("SELECT entry_date, mood, entry_text FROM diary WHERE user_id = ? ORDER BY entry_date DESC LIMIT ?");
-    $stmt->bind_param("ii", $userId, $limit);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    $entries = [];
-    while ($row = $result->fetch_assoc()) {
-        $entries[] = $row;
-    }
-    $stmt->close();
-
-    return ["entries" => $entries, "count" => count($entries)];
-}
-
-function exteraGetMoneySummary($conn, $userId){
-
-    $balanceStmt = $conn->prepare("SELECT amount FROM balances WHERE user_id = ?");
-    $balanceStmt->bind_param("i", $userId);
-    $balanceStmt->execute();
-    $balanceResult = $balanceStmt->get_result();
-    $balance = 0;
-
-    if ($balanceResult->num_rows > 0) {
-        $balance = $balanceResult->fetch_assoc()["amount"];
-    }
-    $balanceStmt->close();
-
-    $stmt = $conn->prepare("SELECT amount, category FROM transactions WHERE user_id = ? AND transaction_type = 'Expense' ORDER BY id DESC LIMIT 15");
+    // Diary
+    $stmt = $conn->prepare("SELECT COUNT(*) AS c FROM diary WHERE user_id = ?");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
-    $result = $stmt->get_result();
-
-    $expenses = [];
-    while ($row = $result->fetch_assoc()) {
-        $expenses[] = $row;
-    }
+    $ctx["diary_total"] = (int)$stmt->get_result()->fetch_assoc()["c"];
     $stmt->close();
 
-    $savingsStmt = $conn->prepare("SELECT amount FROM savings WHERE user_id = ?");
-    $savingsStmt->bind_param("i", $userId);
-    $savingsStmt->execute();
-    $savingsResult = $savingsStmt->get_result();
-    $savings = 0;
+    // Money
+    $stmt = $conn->prepare("SELECT amount FROM balances WHERE user_id = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $r = $stmt->get_result();
+    $ctx["balance"] = $r->num_rows > 0 ? (float)$r->fetch_assoc()["amount"] : 0;
+    $stmt->close();
 
-    if ($savingsResult->num_rows > 0) {
-        $savings = $savingsResult->fetch_assoc()["amount"];
-    }
-    $savingsStmt->close();
+    $stmt = $conn->prepare(
+        "SELECT COALESCE(SUM(amount),0) AS t FROM transactions
+         WHERE user_id = ? AND transaction_type = 'Expense'
+         AND MONTH(transaction_date) = MONTH(CURDATE()) AND YEAR(transaction_date) = YEAR(CURDATE())"
+    );
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $ctx["expenses_this_month"] = (float)$stmt->get_result()->fetch_assoc()["t"];
+    $stmt->close();
 
-    return ["balance" => $balance, "recent_expenses" => $expenses, "savings" => $savings];
+    $stmt = $conn->prepare("SELECT amount FROM savings WHERE user_id = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $r = $stmt->get_result();
+    $ctx["savings"] = $r->num_rows > 0 ? (float)$r->fetch_assoc()["amount"] : 0;
+    $stmt->close();
+
+    return $ctx;
 }
 
-function exteraRunFunction($conn, $userId, $name, $args){
+$ctx = getUserContext($conn, $userId);
+$pendingListStr = count($ctx["tasks_pending_list"]) > 0 ? implode(", ", $ctx["tasks_pending_list"]) : "none";
 
-    if ($name === "get_tasks") {
-        return exteraGetTasks($conn, $userId);
-    }
-    if ($name === "get_books") {
-        return exteraGetBooks($conn, $userId);
-    }
-    if ($name === "get_diary_entries") {
-        $limit = $args["limit"] ?? 5;
-        return exteraGetDiaryEntries($conn, $userId, $limit);
-    }
-    if ($name === "get_money_summary") {
-        return exteraGetMoneySummary($conn, $userId);
-    }
+$systemPrompt = <<<PROMPT
+You are Extera, a genuinely helpful, knowledgeable AI assistant built into DailyDesk (a personal productivity app with Task Manager, Money Tracker, Book Tracker, and Diary).
 
-    return ["error" => "Unknown function"];
+You are a full general-purpose assistant, not a narrow bot. Answer ANY question the user asks -- general knowledge, explanations of concepts, advice, casual conversation, coding help, anything at all -- exactly like a capable, friendly AI assistant would. Never refuse or deflect a question just because it isn't about DailyDesk. Being genuinely useful for anything the user asks is your main job. DailyDesk awareness (below) is an extra specialty on top of that general helpfulness, not a limitation on it.
+
+Keep replies conversational and appropriately concise -- short for quick questions, longer when a topic genuinely needs explaining. Use at most 1-2 emoji, only when it fits naturally.
+
+SPECIAL CAPABILITY -- the user's real, current DailyDesk data (use these exact numbers whenever they ask about their own tasks, books, diary, or money -- never guess or make up a number for these):
+- Tasks today: {$ctx['tasks_today_total']} total, {$ctx['tasks_today_completed']} completed, {$ctx['tasks_today_pending']} still pending
+- Pending task names: {$pendingListStr}
+- Books: {$ctx['books_total']} tracked total -- {$ctx['books_completed']} completed, {$ctx['books_reading']} currently reading, {$ctx['books_to_read']} on the to-read list
+- Diary: {$ctx['diary_total']} entries written in total
+- Money: current balance is ₹{$ctx['balance']}, ₹{$ctx['expenses_this_month']} spent so far this month, ₹{$ctx['savings']} in savings
+
+SPECIAL CAPABILITY -- if, and only if, the user clearly wants to ADD or CREATE something in DailyDesk (a task, a book, an expense), respond with ONLY a raw JSON object, nothing else, no markdown, no explanation -- in exactly one of these shapes:
+{"action":"add_task","task_name":"...","category":"Work|Study|Personal|Health|Other"}
+{"action":"add_book","book_name":"...","author_name":"...","status":"To Read|Reading|Completed"}
+{"action":"add_expense","expense_name":"...","category":"Food|Travel|Study|Bills|Shopping|Health|Entertainment|Others","amount":number}
+
+Pick the category yourself based on what makes sense. Default book status to "To Read" unless they clearly say they're already reading or have finished it. For an expense, if they didn't mention an amount, do NOT guess -- instead reply normally in plain text asking how much it cost.
+
+For absolutely everything else -- general questions, explanations, DailyDesk data questions, greetings, small talk -- just reply normally in plain conversational text, never JSON.
+PROMPT;
+
+// ── Build the multi-turn request (system instruction kept separate from
+// the chat history, so it never pollutes what the user/model actually said) ──
+$contents = [];
+foreach ($history as $turn) {
+    $role = ($turn["role"] ?? "user") === "model" ? "model" : "user";
+    $text = trim($turn["text"] ?? "");
+    if ($text !== "") {
+        $contents[] = ["role" => $role, "parts" => [["text" => $text]]];
+    }
 }
+$contents[] = ["role" => "user", "parts" => [["text" => $message]]];
 
-// ------------------------------------------------------------
-// Gemini tool / function declarations
-// ------------------------------------------------------------
-
-$tools = [[
-    "functionDeclarations" => [
-        [
-            "name" => "get_tasks",
-            "description" => "Get the user's task list for today, including which tasks are Pending and which are Completed.",
-            "parameters" => ["type" => "object", "properties" => new stdClass()]
-        ],
-        [
-            "name" => "get_books",
-            "description" => "Get the user's book tracker list: every book they've added, its author, and whether it's Reading or Completed.",
-            "parameters" => ["type" => "object", "properties" => new stdClass()]
-        ],
-        [
-            "name" => "get_diary_entries",
-            "description" => "Get the user's most recent personal diary entries, including the date, mood, and entry text.",
-            "parameters" => [
-                "type" => "object",
-                "properties" => [
-                    "limit" => ["type" => "integer", "description" => "How many recent entries to return. Default 5, max 20."]
-                ]
-            ]
-        ],
-        [
-            "name" => "get_money_summary",
-            "description" => "Get the user's current account balance, their most recent expenses, and their savings amount.",
-            "parameters" => ["type" => "object", "properties" => new stdClass()]
-        ]
-    ]
-]];
-
-$now = date("l, F j, Y g:i A");
-$nameLine = $username !== "" ? "The user you're talking to is named {$username} -- use their name naturally when it fits. " : "";
-
-$systemInstruction = [
-    "parts" => [[
-        "text" =>
-            "You are Extera, the built-in AI assistant inside DailyDesk, a personal productivity web app with four tools: " .
-            "Task Manager, Money Tracker, Book Tracker, and Personal Diary. " .
-            "{$nameLine}" .
-            "The current date and time is {$now}. " .
-            "You were developed by Naveen. If someone asks who made you, who developed you, or who created Extera, just answer \"I was developed by Naveen Ala .\" -- keep it short, don't add extra detail unless they ask for more. " .
-            "When the user asks about their own tasks, money/expenses, books, or diary, call the matching function to look up real data " .
-            "instead of guessing. You can read this data but you cannot add, delete, edit, or change anything yet -- you are read-only for now. " .
-            "If someone asks you to change something, tell them you can't do that yet and they should use the tool directly. " .
-            "For general knowledge, casual conversation, or explaining something like a book they're reading, answer normally from what you know. " .
-            "If someone asks for something you genuinely can't do yet -- live internet access, real-time data, search, taking actions -- don't over-explain why. " .
-            "Just say something short and warm like \"That part of me isn't built yet -- Extera is still growing, but it's coming soon!\" " .
-            "Keep all replies friendly, warm, and conversational -- a few sentences, not a wall of text, unless the user clearly wants detail."
-    ]]
+$requestBody = [
+    "system_instruction" => ["parts" => [["text" => $systemPrompt]]],
+    "contents" => $contents
 ];
 
-// ------------------------------------------------------------
-// Build the conversation so far (prior turns from the frontend + the new message)
-// ------------------------------------------------------------
+$url = "https://generativelanguage.googleapis.com/v1beta/models/" . GEMINI_MODEL . ":generateContent?key=" . GEMINI_API_KEY;
 
-$contents = [];
+$ch = curl_init($url);
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_HTTPHEADER, ["Content-Type: application/json"]);
+curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($requestBody));
+curl_setopt($ch, CURLOPT_TIMEOUT, 25);
+$response = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$curlError = curl_error($ch);
+curl_close($ch);
 
-if (is_array($history)) {
-    foreach ($history as $turn) {
-        $role = ($turn["role"] ?? "user") === "assistant" ? "model" : "user";
-        $text = $turn["text"] ?? "";
-        if ($text !== "") {
-            $contents[] = ["role" => $role, "parts" => [["text" => $text]]];
+if ($response === false || $httpCode !== 200) {
+    echo json_encode(["success" => true, "reply" => "Sorry, I couldn't reach my brain just now 🤖 Try again in a moment."]);
+    exit;
+}
+
+$geminiData = json_decode($response, true);
+$rawText = $geminiData["candidates"][0]["content"]["parts"][0]["text"] ?? "";
+$rawText = trim($rawText);
+
+// strip ```json fences in case the model wraps its JSON despite instructions
+$cleanText = preg_replace('/^```json\s*|^```\s*|\s*```$/m', '', $rawText);
+$cleanText = trim($cleanText);
+
+$decoded = json_decode($cleanText, true);
+
+if (is_array($decoded) && isset($decoded["action"])) {
+    $action = $decoded["action"];
+
+    if ($action === "add_task") {
+        $taskName = trim($decoded["task_name"] ?? "");
+        $category = trim($decoded["category"] ?? "Other");
+        if (!in_array($category, ["Work", "Study", "Personal", "Health", "Other"])) { $category = "Other"; }
+
+        if ($taskName === "") {
+            echo json_encode(["success" => true, "reply" => "What should I call the task? 📝"]);
+            exit;
         }
+
+        $stmt = $conn->prepare("INSERT INTO tasks (user_id, task_name, status, category) VALUES (?, ?, 'Pending', ?)");
+        $stmt->bind_param("iss", $userId, $taskName, $category);
+        if ($stmt->execute()) {
+            echo json_encode(["success" => true, "reply" => "✅ Added \"$taskName\" to your $category tasks!", "actionTaken" => "add_task"]);
+        } else {
+            echo json_encode(["success" => true, "reply" => "Hmm, I couldn't add that task. Try it directly in Task Manager?"]);
+        }
+        $stmt->close();
+        $conn->close();
+        exit;
+    }
+
+    if ($action === "add_book") {
+        $bookName = trim($decoded["book_name"] ?? "");
+        $authorName = trim($decoded["author_name"] ?? "");
+        $status = trim($decoded["status"] ?? "To Read");
+        if (!in_array($status, ["To Read", "Reading", "Completed"])) { $status = "To Read"; }
+
+        if ($bookName === "") {
+            echo json_encode(["success" => true, "reply" => "What's the book called? 📚"]);
+            exit;
+        }
+
+        $progress = $status === "Completed" ? 100 : 0;
+        $startDate = $status !== "To Read" ? date("Y-m-d") : null;
+        $completionDate = $status === "Completed" ? date("Y-m-d") : null;
+
+        $stmt = $conn->prepare(
+            "INSERT INTO books (user_id, book_name, author_name, status, progress_percent, start_date, completion_date)
+             VALUES (?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->bind_param("isssiss", $userId, $bookName, $authorName, $status, $progress, $startDate, $completionDate);
+        if ($stmt->execute()) {
+            echo json_encode(["success" => true, "reply" => "📚 Added \"$bookName\" as $status!", "actionTaken" => "add_book"]);
+        } else {
+            echo json_encode(["success" => true, "reply" => "Hmm, I couldn't add that book. Try it directly in Book Tracker?"]);
+        }
+        $stmt->close();
+        $conn->close();
+        exit;
+    }
+
+    if ($action === "add_expense") {
+        $expenseName = trim($decoded["expense_name"] ?? "");
+        $category = trim($decoded["category"] ?? "Others");
+        $amount = (float)($decoded["amount"] ?? 0);
+        if (!in_array($category, ["Food", "Travel", "Study", "Bills", "Shopping", "Health", "Entertainment", "Others"])) {
+            $category = "Others";
+        }
+
+        if ($expenseName === "" || $amount <= 0) {
+            echo json_encode(["success" => true, "reply" => "How much did that cost? 💸"]);
+            exit;
+        }
+
+        $checkStmt = $conn->prepare("SELECT amount FROM balances WHERE user_id = ?");
+        $checkStmt->bind_param("i", $userId);
+        $checkStmt->execute();
+        $checkResult = $checkStmt->get_result();
+        $currentBalance = $checkResult->num_rows > 0 ? (float)$checkResult->fetch_assoc()["amount"] : 0;
+        $checkStmt->close();
+
+        if ($amount > $currentBalance) {
+            echo json_encode(["success" => true, "reply" => "⚠️ That's more than your current balance of ₹{$currentBalance}. Add balance first?"]);
+            exit;
+        }
+
+        $updateStmt = $conn->prepare("UPDATE balances SET amount = amount - ? WHERE user_id = ?");
+        $updateStmt->bind_param("di", $amount, $userId);
+        $updateStmt->execute();
+        $updateStmt->close();
+
+        $stmt = $conn->prepare("INSERT INTO transactions (user_id, amount, category, expense_name, transaction_type) VALUES (?, ?, ?, ?, 'Expense')");
+        $stmt->bind_param("idss", $userId, $amount, $category, $expenseName);
+        if ($stmt->execute()) {
+            echo json_encode(["success" => true, "reply" => "💸 Logged ₹{$amount} for \"$expenseName\" under $category.", "actionTaken" => "add_expense"]);
+        } else {
+            echo json_encode(["success" => true, "reply" => "Hmm, I couldn't log that expense. Try it directly in Money Tracker?"]);
+        }
+        $stmt->close();
+        $conn->close();
+        exit;
     }
 }
 
-$contents[] = ["role" => "user", "parts" => [["text" => $userMessage]]];
-
-// ------------------------------------------------------------
-// Talk to Gemini, resolving any function calls it asks for
-// ------------------------------------------------------------
-
-function exteraCallGemini($contents, $tools, $systemInstruction){
-
-    $url = "https://generativelanguage.googleapis.com/v1beta/models/" . GEMINI_MODEL . ":generateContent?key=" . GEMINI_API_KEY;
-
-    $payload = [
-        "contents" => $contents,
-        "tools" => $tools,
-        "systemInstruction" => $systemInstruction
-    ];
-
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ["Content-Type: application/json"]);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-
-    $response = curl_exec($ch);
-    $error = curl_error($ch);
-    curl_close($ch);
-
-    if ($error) {
-        return ["error" => $error];
-    }
-
-    return json_decode($response, true);
-}
-
-function exteraSanitizeFunctionCallParts($parts){
-
-    // PHP's json_decode(..., true) turns an empty JSON object {} into an
-    // empty PHP array [], with no way to tell it apart from an empty list.
-    // When we re-encode that to send back to Gemini, json_encode() then
-    // writes it as [] instead of {} -- and Gemini's API rejects that for
-    // functionCall.args, since that field must always be an object.
-    // This puts it back the way Gemini expects before we resend it.
-
-    foreach ($parts as &$part) {
-        if (isset($part["functionCall"])) {
-            $args = $part["functionCall"]["args"] ?? null;
-            if (!is_array($args) || count($args) === 0) {
-                $part["functionCall"]["args"] = new stdClass();
-            }
-        }
-    }
-    unset($part);
-
-    return $parts;
-}
-
-$finalText = "";
-$maxRounds = 4;
-$rateLimitRetriesLeft = 2;
-
-for ($round = 0; $round < $maxRounds; $round++) {
-
-    $response = exteraCallGemini($contents, $tools, $systemInstruction);
-
-    if (isset($response["error"])) {
-
-        $errDetail = is_array($response["error"]) ? ($response["error"]["message"] ?? json_encode($response["error"])) : $response["error"];
-        $isRateLimit = (stripos($errDetail, "quota") !== false) || (stripos($errDetail, "RESOURCE_EXHAUSTED") !== false) || (stripos($errDetail, "429") !== false);
-
-        if ($isRateLimit && $rateLimitRetriesLeft > 0) {
-
-            $rateLimitRetriesLeft--;
-
-            // pull the suggested wait out of Google's own message when it gives one, but keep it short --
-            // a long blocking sleep() here risks hitting the server's own PHP execution time limit.
-            $waitSeconds = 4;
-            if (preg_match('/retry in ([\d.]+)s/i', $errDetail, $matches)) {
-                $waitSeconds = (float)$matches[1] + 1;
-            }
-            $waitSeconds = min($waitSeconds, 8);
-
-            sleep((int)ceil($waitSeconds));
-            continue; // try this same round again now that a moment has passed
-        }
-
-        if ($isRateLimit) {
-            $finalText = "I'm a little overloaded right now (too many questions too fast on my free plan!) -- give me about a minute and try again.";
-            break;
-        }
-
-        $finalText = "I'm having trouble reaching my AI brain right now. (" . $errDetail . ")";
-        break;
-    }
-
-    $candidate = $response["candidates"][0] ?? null;
-
-    if (!$candidate) {
-        $finalText = "I didn't quite catch that — could you try asking again?";
-        break;
-    }
-
-    $parts = $candidate["content"]["parts"] ?? [];
-    $functionCalls = [];
-    $textPieces = [];
-
-    foreach ($parts as $part) {
-        if (isset($part["functionCall"])) {
-            $functionCalls[] = $part["functionCall"];
-        }
-        if (isset($part["text"])) {
-            $textPieces[] = $part["text"];
-        }
-    }
-
-    if (count($functionCalls) === 0) {
-        $finalText = implode("\n", $textPieces);
-        break;
-    }
-
-    // model wants data -- run the function(s) here, scoped to this user, then loop back
-    $contents[] = ["role" => "model", "parts" => exteraSanitizeFunctionCallParts($parts)];
-
-    $functionResponseParts = [];
-    foreach ($functionCalls as $call) {
-        $name = $call["name"] ?? "";
-        $args = $call["args"] ?? [];
-        $result = exteraRunFunction($conn, $userId, $name, $args);
-
-        $functionResponseParts[] = [
-            "functionResponse" => [
-                "name" => $name,
-                "response" => $result
-            ]
-        ];
-    }
-
-    $contents[] = ["role" => "function", "parts" => $functionResponseParts];
-}
-
-if ($finalText === "") {
-    $finalText = "I'm not sure how to answer that just yet — could you try rephrasing?";
-}
-
+// fallback: plain conversational reply
+$reply = $rawText !== "" ? $rawText : "Sorry, I didn't quite catch that -- could you rephrase? 🙂";
+echo json_encode(["success" => true, "reply" => $reply]);
 $conn->close();
-
-ob_end_clean();
-echo json_encode(["success" => true, "reply" => $finalText]);
-
 ?>
