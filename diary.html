@@ -1,0 +1,946 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Personal Diary</title>
+        <style>
+            body{
+                background-color: #F8FAFC;
+                margin: 0;
+            }
+
+            /* ── HEADER (unified Home.html style) ── */
+            .topp{ background:linear-gradient(135deg,#1E3A8A,#4a77d4); }
+
+            .header{
+                display:flex; justify-content:space-between; align-items:center;
+                padding:14px 24px; color:white;
+            }
+            .login-left-spacer{ flex:1; min-width:80px; }
+            .cent{ flex:1; text-align:center; }
+            .cent h1{ margin:0; font-size:44px; font-weight:700; letter-spacing:-0.5px; }
+            .cent h4{ margin:4px 0 0 0; font-weight:400; color:#BFDBFE; font-size:13px; letter-spacing:1px; }
+            .login{ flex:1; min-width:80px; text-align:right; }
+            .log{ color:white; text-decoration:none; border:1.5px solid rgba(255,255,255,0.6); padding:8px 18px; border-radius:20px; transition:0.2s; font-size:14px; }
+            .log:hover{ background:rgba(255,255,255,0.2); }
+            .dd{ color:white; text-decoration:none; }
+
+            /* ── NAVBAR ── */
+            nav{ background:rgba(255,255,255,0.12); backdrop-filter:blur(8px); border-top:1px solid rgba(255,255,255,0.15); }
+            .navbar{ display:flex; justify-content:center; list-style:none; gap:6px; margin:0; padding:10px 16px; }
+            .navbar a{
+                text-decoration:none; color:rgba(255,255,255,0.9);
+                font-weight:500; padding:8px 20px; border-radius:20px;
+                transition:0.2s; font-size:14px; display:flex; align-items:center; gap:6px;
+            }
+            .navbar a:hover{ background:rgba(255,255,255,0.2); color:white; }
+            .navbar a.active-nav{ background:rgba(255,255,255,0.25); color:white; font-weight:700; }
+
+            .title{
+                text-align:center;
+                font-size:36px;
+                color:#4a77d4;
+                margin-top:40px;
+                margin-bottom:5px;
+            }
+
+            .notice-banner{
+                display:none;
+                width:400px;
+                max-width:90%;
+                margin:0 auto 15px auto;
+                background:#EFF6FF;
+                color:#1D4ED8;
+                border:1px solid #BFDBFE;
+                border-radius:10px;
+                padding:12px 18px;
+                font-size:14px;
+                font-weight:600;
+                text-align:center;
+            }
+            .notice-banner.show{ display:block; }
+            .notice-banner.warn{ background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }
+
+            /* ── FULL-WIDTH DASHBOARD ── */
+            .dashboard{
+                max-width:1200px;
+                margin:20px auto 60px auto;
+                padding:0 24px;
+                box-sizing:border-box;
+            }
+
+            /* ── STAT CARDS ── */
+            .stat-cards{
+                display:grid;
+                grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+                gap:18px;
+                margin-bottom:22px;
+            }
+
+            .stat-card{
+                background:white;
+                border-radius:16px;
+                padding:20px 22px;
+                display:flex;
+                align-items:center;
+                gap:14px;
+                box-shadow:0 4px 16px rgba(30,58,138,0.06);
+                border:1px solid #EEF2FF;
+            }
+
+            .stat-icon{
+                width:48px; height:48px; border-radius:13px;
+                display:flex; align-items:center; justify-content:center;
+                font-size:22px; flex-shrink:0;
+            }
+
+            .total-card .stat-icon{ background:#DBEAFE; }
+            .month-card .stat-icon{ background:#EDE9FE; }
+            .current-card .stat-icon{ background:#FFE4E6; }
+            .longest-card .stat-icon{ background:#FEF3C7; }
+
+            .stat-info{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+            .stat-label{ font-size:11.5px; color:#64748B; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; }
+            .stat-value{ font-size:23px; font-weight:800; color:#1E293B; white-space:nowrap; }
+
+            .total-card .stat-value{ color:#1D4ED8; }
+            .month-card .stat-value{ color:#6D28D9; }
+            .current-card .stat-value{ color:#E11D48; }
+            .longest-card .stat-value{ color:#B45309; }
+
+            /* ── TWO COLUMN LAYOUT ── */
+            .dashboard-grid{
+                display:grid;
+                grid-template-columns:300px 1fr;
+                gap:20px;
+                align-items:start;
+            }
+
+            .left-col{
+                display:flex;
+                flex-direction:column;
+                gap:20px;
+                position:sticky;
+                top:20px;
+                align-self:start;
+                max-height:calc(100vh - 40px);
+                overflow-y:auto;
+            }
+
+            @media(max-width:850px){
+                .left-col{ position:static; max-height:none; overflow-y:visible; }
+            }
+
+            @media(max-width:850px){
+                .dashboard-grid{ grid-template-columns:1fr; }
+            }
+
+            .side-card{
+                background:white;
+                border-radius:16px;
+                padding:20px;
+                box-shadow:0 4px 16px rgba(30,58,138,0.06);
+                border:1px solid #EEF2FF;
+            }
+
+            .side-card h4{ margin:0 0 14px 0; font-size:14px; color:#1E3A8A; }
+
+            /* ── EMBEDDED CALENDAR ── */
+            .cal-nav-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+            .cal-nav-btn{
+                background:#EFF6FF; color:#2563EB; border:none;
+                width:30px; height:30px; border-radius:50%; cursor:pointer;
+                font-size:15px; font-weight:700;
+            }
+            .cal-nav-btn:hover{ background:#DBEAFE; }
+            .cal-month-label{ color:#1E3A8A; font-size:14.5px; font-weight:700; margin:0; }
+
+            .cal-weekday-row{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:6px; }
+            .cal-weekday-row span{ text-align:center; font-size:10.5px; font-weight:700; color:#94A3B8; padding:3px 0; }
+
+            .cal-days{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:10px; }
+            .cal-day-cell{
+                text-align:center; padding:7px 2px; border-radius:8px; font-size:12.5px;
+                cursor:pointer; transition:0.15s; color:#334155; box-sizing:border-box;
+            }
+            .cal-day-cell:hover{ background:#EFF6FF; }
+            .cal-day-cell.has-entry{ background:#DBEAFE; color:#1D4ED8; font-weight:700; }
+            .cal-day-cell.is-today{ border:2px solid #2563EB; font-weight:700; }
+
+            #calResult{ font-size:12.5px; }
+
+            /* ── TAGS SIDEBAR ── */
+            .tag-list{ display:flex; flex-direction:column; gap:6px; }
+            .tag-item{
+                display:flex; justify-content:space-between; align-items:center;
+                padding:8px 11px; border-radius:9px; cursor:pointer;
+                font-size:13px; font-weight:600; color:#334155; transition:0.15s;
+            }
+            .tag-item:hover{ background:#F1F5F9; }
+            .tag-item.active{ background:#EFF6FF; color:#1D4ED8; }
+            .tag-count{
+                background:#E2E8F0; color:#475569; font-size:11px; font-weight:700;
+                padding:2px 9px; border-radius:20px;
+            }
+            .tag-item.active .tag-count{ background:#2563EB; color:white; }
+            .no-tags-msg{ font-size:12.5px; color:#94A3B8; font-style:italic; margin:0; }
+
+            /* ── MAIN ENTRIES PANEL ── */
+            .main-panel{
+                background:white;
+                border-radius:16px;
+                padding:24px;
+                box-shadow:0 4px 16px rgba(30,58,138,0.06);
+                border:1px solid #EEF2FF;
+            }
+
+            .panel-header-row{
+                display:flex; justify-content:space-between; align-items:center;
+                margin-bottom:16px; flex-wrap:wrap; gap:10px;
+            }
+            .panel-header-row h3{ margin:0; color:#1E3A8A; }
+
+            .header-btn-group{ display:flex; gap:10px; flex-wrap:wrap; }
+
+            .new-entry-btn{
+                background:#4a77d4; color:white; border:none; padding:11px 22px;
+                border-radius:10px; cursor:pointer; font-size:14.5px; font-weight:700; transition:0.2s;
+            }
+            .new-entry-btn:hover{ background:#355FC0; }
+
+            .export-btn{
+                background:#F0FDF4; color:#15803D; border:1.5px solid #BBF7D0; padding:11px 20px;
+                border-radius:10px; cursor:pointer; font-size:14.5px; font-weight:700; transition:0.2s;
+            }
+            .export-btn:hover{ background:#15803D; color:white; border-color:#15803D; }
+            .export-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+
+            #diaryE{
+                display:none;
+                flex-direction:column;
+                gap:12px;
+                background:#F8FAFC;
+                padding:18px;
+                border-radius:14px;
+                margin-bottom:20px;
+            }
+            #diaryE label{ font-weight:700; font-size:13px; color:#475569; }
+            #diaryE input, #diaryE select, #diaryE textarea{
+                padding:11px 12px; border:1px solid #CBD5E1; border-radius:9px;
+                font-size:14.5px; box-sizing:border-box; font-family:inherit; background:white;
+            }
+            #diaryE textarea{ resize:vertical; min-height:130px; }
+            #diaryE button{
+                background:#4a77d4; color:white; border:none; padding:12px; border-radius:10px;
+                cursor:pointer; font-size:15px; font-weight:700; align-self:flex-start; padding-left:24px; padding-right:24px;
+            }
+            #diaryE button:hover{ background:#355FC0; }
+
+            .diary-card{
+                background:white;
+                border:1px solid #DBEAFE;
+                border-left:6px solid #4a77d4;
+                padding:20px 22px;
+                margin-top:15px;
+                border-radius:14px;
+                box-shadow:0 2px 8px rgba(74,119,212,0.08);
+                transition:0.3s;
+                cursor:pointer;
+            }
+            .diary-card:hover{
+                transform:translateY(-3px);
+                box-shadow:0 12px 24px rgba(74,119,212,0.15);
+                border-left-color:#2563EB;
+            }
+
+            .entry-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+            .entry-date{ color:#1E3A8A; font-weight:700; font-size:16.5px; }
+
+            .entry-mood{
+                background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE;
+                padding:5px 14px; border-radius:20px; font-size:13.5px; font-weight:600; white-space:nowrap;
+            }
+            .entry-mood.mood-great{ background:#DCFCE7; color:#15803D; border-color:#BBF7D0; }
+            .entry-mood.mood-good{ background:#DBEAFE; color:#1D4ED8; border-color:#BFDBFE; }
+            .entry-mood.mood-normal{ background:#FEF3C7; color:#B45309; border-color:#FDE68A; }
+            .entry-mood.mood-bad{ background:#FEE2E2; color:#B91C1C; border-color:#FECACA; }
+
+            .entry-text{ margin-top:12px; color:#334155; line-height:1.7; font-size:14.5px; }
+
+            .entry-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+            .tag-chip{
+                background:#F1F5F9; color:#475569; font-size:11.5px; font-weight:600;
+                padding:3px 10px; border-radius:20px;
+            }
+
+            .empty-state{ text-align:center; color:#94A3B8; padding:40px; font-style:italic; }
+
+            .load-more-row{ text-align:center; margin-top:20px; }
+            .load-more-btn{
+                background:#EFF6FF; color:#2563EB; border:1.5px solid #BFDBFE;
+                padding:11px 26px; border-radius:20px; cursor:pointer;
+                font-size:13.5px; font-weight:700; transition:0.2s;
+            }
+            .load-more-btn:hover{ background:#2563EB; color:white; border-color:#2563EB; }
+            .load-more-info{ font-size:12px; color:#94A3B8; margin-top:8px; }
+            .no-results{ text-align:center; color:#94A3B8; padding:30px; font-style:italic; display:none; }
+
+            /* Modal popup - Read Entry with Prev/Next */
+            .modal-overlay{
+                display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+                background:rgba(30,58,138,0.45); z-index:2000;
+                justify-content:center; align-items:center;
+            }
+            .modal-overlay.show{ display:flex; }
+
+            .modal-box{
+                background:white; width:550px; max-width:92%; max-height:80vh;
+                overflow-y:auto; border-radius:16px; padding:30px;
+                box-shadow:0 15px 40px rgba(0,0,0,0.25);
+            }
+            .modal-box .entry-date{ font-size:20px; }
+            .modal-box .entry-text{ font-size:16px; white-space:pre-wrap; }
+
+            .modal-close{
+                margin-top:20px; background:#4a77d4; color:white; border:none;
+                padding:10px 22px; border-radius:10px; cursor:pointer; font-weight:600;
+            }
+            .modal-close:hover{ background:#355FC0; }
+        </style>
+    </head>
+    <body>
+        <div class="topp">
+
+            <header class="header">
+                <div class="login-left-spacer"></div>
+                <div class="cent">
+                    <a href="index.html" class="dd"><h1>Daily Desk</h1></a>
+                    <h4>Your Daily Productivity Hub</h4>
+                </div>
+                <div class="login">
+                    <a href="login.html" class="log">Login</a>
+                </div>
+            </header>
+
+            <nav>
+                <ul class="navbar">
+                    <li><a href="index.html">🏠 Home</a></li>
+                    <li><a href="money.html">💰 Money</a></li>
+                    <li><a href="todo.html">✅ Task</a></li>
+                    <li><a href="book.html">📚 Book</a></li>
+                    <li><a href="diary.html" class="active-nav">📔 Diary</a></li>
+                </ul>
+            </nav>
+
+        </div>
+
+        <h2 class="title">Personal Diary</h2>
+        <p style="text-align:center;color:gray;font-style:italic;">
+            Every day has a story worth remembering.
+        </p>
+
+        <div id="noticeBanner" class="notice-banner"></div>
+
+        <div class="dashboard">
+
+            <div class="stat-cards">
+                <div class="stat-card total-card">
+                    <div class="stat-icon">📔</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Entries</span>
+                        <span class="stat-value" id="totalStat">0</span>
+                    </div>
+                </div>
+                <div class="stat-card month-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-info">
+                        <span class="stat-label">This Month</span>
+                        <span class="stat-value" id="monthStat">0</span>
+                    </div>
+                </div>
+                <div class="stat-card current-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Current Streak</span>
+                        <span class="stat-value" id="currentStreakStat">0 days</span>
+                    </div>
+                </div>
+                <div class="stat-card longest-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Longest Streak</span>
+                        <span class="stat-value" id="longestStreakStat">0 days</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+
+                <div class="left-col">
+
+                    <div class="side-card">
+                        <div class="cal-nav-row">
+                            <button class="cal-nav-btn" onclick="calPrev()">‹</button>
+                            <p class="cal-month-label" id="calMonthLabel"></p>
+                            <button class="cal-nav-btn" onclick="calNext()">›</button>
+                        </div>
+                        <div class="cal-weekday-row">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                        </div>
+                        <div class="cal-days" id="calDays" data-month="" data-year=""></div>
+                        <div id="calResult"></div>
+                    </div>
+
+                    <div class="side-card">
+                        <h4>🏷️ Tags</h4>
+                        <div class="tag-list" id="tagList">
+                            <p class="no-tags-msg">No tags yet — add #hashtags to your entries.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="main-panel">
+
+                    <div class="panel-header-row">
+                        <h3>Your Entries</h3>
+                        <div class="header-btn-group">
+                            <button class="export-btn" id="exportBtn" onclick="exportDiaryPDF()">⬇️ Export as PDF</button>
+                            <button class="new-entry-btn" onclick="show()">📔 New Entry</button>
+                        </div>
+                    </div>
+
+                    <div id="diaryE">
+                        <div>
+                            <label>😊 Mood</label>
+                            <select id="mood">
+                                <option>😀 Great</option>
+                                <option>🙂 Good</option>
+                                <option>😐 Normal</option>
+                                <option>😔 Bad</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>🏷️ Tags (optional)</label>
+                            <input type="text" id="entryTags" placeholder="#Productive #Learning #Motivation">
+                        </div>
+                        <div>
+                            <label>📝 Today's Entry</label>
+                            <textarea id="entryText" rows="8"></textarea>
+                        </div>
+                        <button onclick="Add()">💾 Save Entry</button>
+                    </div>
+
+                    <div id="diarylist"></div>
+                    <p class="empty-state" id="emptyState" style="display:none;">📭 No entries yet. Start writing your story.</p>
+                    <p class="no-results" id="noResultsTag">🔍 No entries with this tag.</p>
+
+                    <div class="load-more-row" id="loadMoreRow" style="display:none;">
+                        <button class="load-more-btn" onclick="loadMoreEntries()">Load More Entries</button>
+                        <p class="load-more-info" id="loadMoreInfo"></p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Read Entry Modal with Prev/Next -->
+        <div id="modalOverlay" class="modal-overlay">
+            <div class="modal-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <button id="prevEntryBtn" onclick="navigateEntry(-1)" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">‹ Prev</button>
+                    <div style="text-align:center;">
+                        <div class="entry-date" id="modalDate"></div>
+                        <div id="modalTime" style="font-size:12px;color:#94A3B8;margin-top:2px;"></div>
+                    </div>
+                    <button id="nextEntryBtn" onclick="navigateEntry(1)" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">Next ›</button>
+                </div>
+                <div class="entry-top">
+                    <div class="entry-mood" id="modalMood"></div>
+                    <div id="modalEntryNum" style="font-size:12px;color:#94A3B8;"></div>
+                </div>
+                <div class="entry-text" id="modalText"></div>
+                <div class="entry-tags" id="modalTags"></div>
+                <button class="modal-close" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+
+    <script>
+    let total = 0;
+    let allEntries = [];
+    let currentEntryIndex = 0;
+    let calendarEntries = {};
+    let activeTagFilter = null;
+    let visibleCount = 8;
+    const ENTRIES_PER_PAGE = 8;
+
+    let loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+    function showNotice(message, isWarning){
+        let banner = document.getElementById("noticeBanner");
+        banner.textContent = message;
+        banner.classList.add("show");
+        banner.classList.toggle("warn", !!isWarning);
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(function(){ banner.classList.remove("show"); }, 3500);
+    }
+
+    function show(){
+        let hour = new Date().getHours();
+        if(hour < 18){ showNotice("📔 Diary opens after 6 PM.", true); return; }
+        let form = document.getElementById("diaryE");
+        form.style.display = form.style.display === "none" ? "flex" : "none";
+    }
+
+    function getMoodClass(mood){
+        if(mood.includes("Great")) return "mood-great";
+        if(mood.includes("Good")) return "mood-good";
+        if(mood.includes("Bad")) return "mood-bad";
+        return "mood-normal";
+    }
+
+    // parse "YYYY-MM-DD" manually to avoid timezone-related off-by-one bugs
+    // that new Date("YYYY-MM-DD") can cause in some browsers/timezones
+    function parseDateOnly(str){
+        let parts = str.split("-").map(Number);
+        return new Date(parts[0], parts[1]-1, parts[2]);
+    }
+
+    function parseTags(tagsStr){
+        if(!tagsStr) return [];
+        return tagsStr.split(/\s+/).map(function(t){ return t.trim(); }).filter(function(t){ return t.length > 1; });
+    }
+
+    function buildDiaryCard(entry, index){
+        let preview = entry.entry_text.length > 160 ? entry.entry_text.substring(0,160) + "..." : entry.entry_text;
+        let moodClass = getMoodClass(entry.mood);
+        let tags = parseTags(entry.tags);
+
+        let card = document.createElement("div");
+        card.className = "diary-card";
+        card.innerHTML = `
+            <div class="entry-top">
+                <div class="entry-date">📅 ${entry.entry_date}${entry.entry_time ? ' · ' + entry.entry_time : ''}</div>
+                <div class="entry-mood ${moodClass}">${entry.mood}</div>
+            </div>
+            <div class="entry-text">${preview}</div>
+            <div class="entry-tags">${tags.map(function(t){ return '<span class="tag-chip">' + t + '</span>'; }).join('')}</div>
+        `;
+        card.onclick = function(){ openEntry(index); };
+        return card;
+    }
+
+    function openEntry(index){
+        currentEntryIndex = index;
+        renderModal();
+        document.getElementById("modalOverlay").classList.add("show");
+    }
+
+    function renderModal(){
+        let entry = allEntries[currentEntryIndex];
+        if(!entry) return;
+        document.getElementById("modalDate").textContent = "📅 " + entry.entry_date;
+        document.getElementById("modalTime").textContent = entry.entry_time ? "🕐 " + entry.entry_time : "";
+        document.getElementById("modalMood").textContent = entry.mood;
+        document.getElementById("modalMood").className = "entry-mood " + getMoodClass(entry.mood);
+        document.getElementById("modalText").textContent = entry.entry_text;
+
+        let tags = parseTags(entry.tags);
+        document.getElementById("modalTags").innerHTML = tags.map(function(t){ return '<span class="tag-chip">' + t + '</span>'; }).join('');
+
+        document.getElementById("modalEntryNum").textContent = (currentEntryIndex+1) + " / " + allEntries.length;
+
+        let prevBtn = document.getElementById("prevEntryBtn");
+        let nextBtn = document.getElementById("nextEntryBtn");
+        let isFirst = currentEntryIndex === 0;
+        let isLast = currentEntryIndex === allEntries.length - 1;
+
+        prevBtn.disabled = isFirst;
+        prevBtn.style.opacity = isFirst ? "0.3" : "1";
+        prevBtn.style.cursor = isFirst ? "not-allowed" : "pointer";
+        prevBtn.style.pointerEvents = isFirst ? "none" : "auto";
+
+        nextBtn.disabled = isLast;
+        nextBtn.style.opacity = isLast ? "0.3" : "1";
+        nextBtn.style.cursor = isLast ? "not-allowed" : "pointer";
+        nextBtn.style.pointerEvents = isLast ? "none" : "auto";
+    }
+
+    function navigateEntry(dir){
+        let newIdx = currentEntryIndex + dir;
+        if(newIdx < 0 || newIdx >= allEntries.length) return;
+        currentEntryIndex = newIdx;
+        renderModal();
+    }
+
+    function closeModal(){
+        document.getElementById("modalOverlay").classList.remove("show");
+    }
+
+    // ── STATS (computed client-side from allEntries, which already holds full history) ──
+    function updateStats(){
+        total = allEntries.length;
+        document.getElementById("totalStat").textContent = total;
+
+        let now = new Date();
+        let thisMonthCount = allEntries.filter(function(e){
+            let d = parseDateOnly(e.entry_date);
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }).length;
+        document.getElementById("monthStat").textContent = thisMonthCount;
+
+        let dateSet = {};
+        allEntries.forEach(function(e){ dateSet[e.entry_date] = true; });
+
+        function fmt(d){
+            return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+        }
+
+        // current streak: consecutive days ending today (or yesterday, so it
+        // doesn't drop to 0 the instant midnight passes before today's entry)
+        let current = 0;
+        let cursor = new Date();
+        cursor.setHours(0,0,0,0);
+        if(!dateSet[fmt(cursor)]){ cursor.setDate(cursor.getDate() - 1); }
+        while(dateSet[fmt(cursor)]){ current++; cursor.setDate(cursor.getDate() - 1); }
+        document.getElementById("currentStreakStat").textContent = current + (current === 1 ? " day" : " days");
+
+        // longest streak: scan all entry dates in order, track the longest
+        // run of consecutive days
+        let sortedDates = Object.keys(dateSet).sort();
+        let longest = 0, run = 0, prevDate = null;
+        sortedDates.forEach(function(dateStr){
+            let d = parseDateOnly(dateStr);
+            if(prevDate){
+                let diffDays = Math.round((d - prevDate) / 86400000);
+                run = (diffDays === 1) ? run + 1 : 1;
+            } else {
+                run = 1;
+            }
+            longest = Math.max(longest, run);
+            prevDate = d;
+        });
+        document.getElementById("longestStreakStat").textContent = longest + (longest === 1 ? " day" : " days");
+    }
+
+    // ── TAGS SIDEBAR ──
+    function updateTagList(){
+        let counts = {};
+        allEntries.forEach(function(e){
+            parseTags(e.tags).forEach(function(t){
+                counts[t] = (counts[t] || 0) + 1;
+            });
+        });
+
+        let tagList = document.getElementById("tagList");
+        let tagNames = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; });
+
+        if(tagNames.length === 0){
+            tagList.innerHTML = '<p class="no-tags-msg">No tags yet — add #hashtags to your entries.</p>';
+            return;
+        }
+
+        tagList.innerHTML = "";
+        tagNames.forEach(function(tag){
+            let item = document.createElement("div");
+            item.className = "tag-item" + (activeTagFilter === tag ? " active" : "");
+            item.innerHTML = '<span>' + tag + '</span><span class="tag-count">' + counts[tag] + '</span>';
+            item.onclick = function(){ toggleTagFilter(tag); };
+            tagList.appendChild(item);
+        });
+    }
+
+    function toggleTagFilter(tag){
+        activeTagFilter = (activeTagFilter === tag) ? null : tag;
+        visibleCount = ENTRIES_PER_PAGE;
+        updateTagList();
+        renderEntryList();
+    }
+
+    function loadMoreEntries(){
+        visibleCount += ENTRIES_PER_PAGE;
+        renderEntryList();
+    }
+
+    // ── RENDER ENTRY LIST (applies tag filter + "Load More" pagination) ──
+    function renderEntryList(){
+        let diaryList = document.getElementById("diarylist");
+        diaryList.innerHTML = "";
+
+        let matches = [];
+        allEntries.forEach(function(entry, index){
+            if(activeTagFilter && !parseTags(entry.tags).includes(activeTagFilter)){
+                return;
+            }
+            matches.push({ entry: entry, index: index });
+        });
+
+        let shown = matches.slice(0, visibleCount);
+        shown.forEach(function(item){
+            diaryList.appendChild(buildDiaryCard(item.entry, item.index));
+        });
+
+        document.getElementById("emptyState").style.display = (allEntries.length === 0) ? "block" : "none";
+        document.getElementById("noResultsTag").style.display = (allEntries.length > 0 && matches.length === 0) ? "block" : "none";
+
+        let loadMoreRow = document.getElementById("loadMoreRow");
+        let remaining = matches.length - shown.length;
+        if(remaining > 0){
+            loadMoreRow.style.display = "block";
+            document.getElementById("loadMoreInfo").textContent =
+                "Showing " + shown.length + " of " + matches.length + " entries";
+        } else {
+            loadMoreRow.style.display = "none";
+        }
+    }
+
+    // ── EXPORT ALL ENTRIES AS PDF (entirely client-side, no backend involved) ──
+    // strips emoji/pictograph characters since jsPDF's default fonts can't
+    // render them (they'd show as blank boxes otherwise) -- keeps normal
+    // accented letters and punctuation intact
+    function stripEmoji(str){
+        return (str || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\uFE0F]/gu, "").trim();
+    }
+
+    function exportDiaryPDF(){
+        if(!allEntries || allEntries.length === 0){
+            showNotice("No diary entries to export yet.", true);
+            return;
+        }
+
+        if(!window.jspdf){
+            showNotice("PDF export failed to load. Please check your internet connection and try again.", true);
+            return;
+        }
+
+        let exportBtn = document.getElementById("exportBtn");
+        exportBtn.disabled = true;
+        exportBtn.textContent = "⏳ Generating...";
+
+        try{
+            let doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+            let pageWidth = doc.internal.pageSize.getWidth();
+            let pageHeight = doc.internal.pageSize.getHeight();
+            let margin = 50;
+            let contentWidth = pageWidth - margin * 2;
+            let y = margin;
+
+            function ensureSpace(needed){
+                if(y + needed > pageHeight - margin){
+                    doc.addPage();
+                    y = margin;
+                }
+            }
+
+            // title page header
+            doc.setFont(undefined, "bold");
+            doc.setFontSize(20);
+            doc.text("Daily Desk - Personal Diary", margin, y);
+            y += 22;
+
+            doc.setFont(undefined, "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(120);
+            let todayStr = new Date().toLocaleDateString('default', { year:'numeric', month:'long', day:'numeric' });
+            doc.text("Exported on " + todayStr + "  ·  " + allEntries.length + " entries", margin, y);
+            doc.setTextColor(0);
+            y += 20;
+            doc.setDrawColor(200);
+            doc.line(margin, y, pageWidth - margin, y);
+            y += 30;
+
+            // entries oldest to newest, so it reads like a story from start to now
+            let entriesChronological = allEntries.slice().reverse();
+
+            entriesChronological.forEach(function(entry){
+                ensureSpace(60);
+
+                let dateLine = entry.entry_date + (entry.entry_time ? "  ·  " + entry.entry_time : "");
+                doc.setFont(undefined, "bold");
+                doc.setFontSize(13);
+                doc.setTextColor(30, 58, 138);
+                doc.text(dateLine, margin, y);
+                doc.setTextColor(0);
+                y += 18;
+
+                let moodText = stripEmoji(entry.mood);
+                let tags = parseTags(entry.tags);
+                let metaLine = "Mood: " + moodText + (tags.length ? "   Tags: " + tags.join(" ") : "");
+                doc.setFont(undefined, "normal");
+                doc.setFontSize(9.5);
+                doc.setTextColor(110);
+                doc.text(metaLine, margin, y);
+                doc.setTextColor(0);
+                y += 16;
+
+                doc.setFontSize(11);
+                let bodyText = stripEmoji(entry.entry_text);
+                let lines = doc.splitTextToSize(bodyText, contentWidth);
+
+                lines.forEach(function(line){
+                    ensureSpace(15);
+                    doc.text(line, margin, y);
+                    y += 15;
+                });
+
+                y += 12;
+                ensureSpace(1);
+                doc.setDrawColor(230);
+                doc.line(margin, y, pageWidth - margin, y);
+                y += 22;
+            });
+
+            let filename = "DailyDesk_Diary_Export_" + new Date().toISOString().slice(0,10) + ".pdf";
+            doc.save(filename);
+            showNotice("✅ Diary exported successfully.", false);
+        }
+        catch(error){
+            showNotice("Could not generate the PDF. Please try again.", true);
+        }
+        finally{
+            exportBtn.disabled = false;
+            exportBtn.textContent = "⬇️ Export as PDF";
+        }
+    }
+
+    async function loadEntries(){
+        if(!loggedInUser){ return; }
+        try{
+            let response = await fetch("diary.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get", userId: loggedInUser.id })
+            });
+            let result = await response.json();
+            if(result.success){
+                allEntries = result.entries;
+                calendarEntries = {};
+                allEntries.forEach(function(entry, index){
+                    calendarEntries[entry.entry_date] = index;
+                });
+
+                updateStats();
+                updateTagList();
+                renderEntryList();
+                buildCalendar(new Date());
+            }
+        }
+        catch(error){ showNotice("Could not load diary entries.", true); }
+    }
+
+    async function Add(){
+        if(!loggedInUser){ showNotice("Please log in to write diary", true); return; }
+        let text = document.getElementById("entryText").value.trim();
+        let mood = document.getElementById("mood").value;
+        let tags = document.getElementById("entryTags").value.trim();
+
+        if(text === ""){ showNotice("Please write something before saving.", true); return; }
+
+        try{
+            let response = await fetch("diary.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "add", userId: loggedInUser.id, mood, entryText: text, tags })
+            });
+            let result = await response.json();
+            if(result.success){
+                let newEntry = { entry_date: result.entryDate, mood, entry_text: text, entry_time: result.entryTime || "", tags: tags };
+                allEntries.unshift(newEntry);
+
+                // shift every existing entry's stored calendar index up by one
+                // since we just prepended a new entry at index 0
+                for(let key in calendarEntries){
+                    calendarEntries[key]++;
+                }
+                calendarEntries[result.entryDate] = 0;
+
+                updateStats();
+                updateTagList();
+                renderEntryList();
+                buildCalendar(new Date());
+
+                document.getElementById("entryText").value = "";
+                document.getElementById("entryTags").value = "";
+                document.getElementById("diaryE").style.display = "none";
+                showNotice("✅ Diary entry saved successfully.", false);
+            }
+            else{ showNotice(result.message, true); }
+        }
+        catch(error){ showNotice("Could not save diary entry. Please try again.", true); }
+    }
+
+    // ── EMBEDDED CALENDAR ──
+    function buildCalendar(date){
+        let month = date.getMonth();
+        let year = date.getFullYear();
+        document.getElementById("calMonthLabel").textContent =
+            date.toLocaleString('default',{month:'long'}) + " " + year;
+
+        let grid = document.getElementById("calDays");
+        grid.dataset.month = month;
+        grid.dataset.year = year;
+        grid.innerHTML = "";
+
+        let firstDay = new Date(year, month, 1).getDay();
+        let daysInMonth = new Date(year, month+1, 0).getDate();
+
+        for(let i=0;i<firstDay;i++){
+            grid.appendChild(document.createElement("div"));
+        }
+
+        for(let d=1; d<=daysInMonth; d++){
+            let cell = document.createElement("div");
+            cell.className = "cal-day-cell";
+            cell.textContent = d;
+
+            let dateStr = year+"-"+String(month+1).padStart(2,'0')+"-"+String(d).padStart(2,'0');
+            let hasEntry = calendarEntries.hasOwnProperty(dateStr);
+            if(hasEntry) cell.classList.add("has-entry");
+
+            let today = new Date();
+            if(d===today.getDate() && month===today.getMonth() && year===today.getFullYear()){
+                cell.classList.add("is-today");
+            }
+
+            cell.onclick = function(){ selectCalendarDate(dateStr, d, month, year, hasEntry); };
+            grid.appendChild(cell);
+        }
+    }
+
+    function selectCalendarDate(dateStr, d, month, year, hasEntry){
+        let result = document.getElementById("calResult");
+        let displayDate = d+"/"+(month+1)+"/"+year;
+
+        if(hasEntry){
+            // open that day's entry straight away -- no extra click needed
+            let idx = calendarEntries[dateStr];
+            result.innerHTML = "";
+            openEntry(idx);
+        } else {
+            let now = new Date(); let sel = new Date(year, month, d);
+            let msg = sel > now ? "No entry for this future date." : "No diary entry found for "+displayDate+".";
+            result.innerHTML = '<div style="text-align:center;color:#94A3B8;padding:12px;font-style:italic;background:#F8FAFC;border-radius:10px;font-size:12px;">📭 '+msg+'</div>';
+        }
+    }
+
+    function calPrev(){
+        let g = document.getElementById("calDays");
+        buildCalendar(new Date(parseInt(g.dataset.year), parseInt(g.dataset.month)-1, 1));
+    }
+
+    function calNext(){
+        let g = document.getElementById("calDays");
+        buildCalendar(new Date(parseInt(g.dataset.year), parseInt(g.dataset.month)+1, 1));
+    }
+
+    loadEntries();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="auth-nav.js?v=4"></script>
+    <script src="Extera.js?v=4"></script>
+
+    </body>
+</html>

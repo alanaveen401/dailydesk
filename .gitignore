@@ -1,0 +1,10 @@
+# API configurations and secrets
+.env
+.env.*
+!.env.example
+
+# Gemini configuration
+gemini-config.php
+
+# Brevo configuration
+brevo-config.php

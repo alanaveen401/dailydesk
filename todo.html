@@ -1,0 +1,1517 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>To-Do List</title>
+        <style>
+            body{
+                background-color: #F8FAFC;
+                margin: 0;
+            }
+            /* ── HEADER (unified Home.html style) ── */
+        .topp{ background:linear-gradient(135deg,#1E3A8A,#4a77d4); }
+
+        .header{
+            display:flex; justify-content:space-between; align-items:center;
+            padding:14px 24px; color:white;
+        }
+        .login-left-spacer{ flex:1; min-width:80px; }
+        .cent{ flex:1; text-align:center; }
+        .cent h1{ margin:0; font-size:44px; font-weight:700; letter-spacing:-0.5px; }
+        .cent h4{ margin:4px 0 0 0; font-weight:400; color:#BFDBFE; font-size:13px; letter-spacing:1px; }
+        .login{ flex:1; min-width:80px; text-align:right; }
+        .log{ color:white; text-decoration:none; border:1.5px solid rgba(255,255,255,0.6); padding:8px 18px; border-radius:20px; transition:0.2s; font-size:14px; }
+        .log:hover{ background:rgba(255,255,255,0.2); }
+        .dd{ color:white; text-decoration:none; }
+
+        /* ── NAVBAR ── */
+        nav{ background:rgba(255,255,255,0.12); backdrop-filter:blur(8px); border-top:1px solid rgba(255,255,255,0.15); }
+        .navbar{ display:flex; justify-content:center; list-style:none; gap:6px; margin:0; padding:10px 16px; }
+        .navbar a{
+            text-decoration:none; color:rgba(255,255,255,0.9);
+            font-weight:500; padding:8px 20px; border-radius:20px;
+            transition:0.2s; font-size:14px; display:flex; align-items:center; gap:6px;
+        }
+        .navbar a:hover{ background:rgba(255,255,255,0.2); color:white; }
+        .navbar a.active-nav{ background:rgba(255,255,255,0.25); color:white; font-weight:700; }
+                
+        /* ── FULL-WIDTH DASHBOARD ── */
+        .dashboard{
+            max-width:1200px;
+            margin:20px auto 60px auto;
+            padding:0 24px;
+            box-sizing:border-box;
+        }
+
+        /* ── STAT CARDS ── */
+        .stat-cards{
+            display:grid;
+            grid-template-columns:repeat(4, 1fr);
+            gap:18px;
+            margin-bottom:22px;
+        }
+
+        .stat-card{
+            background:white;
+            border-radius:16px;
+            padding:20px 22px;
+            display:flex;
+            align-items:center;
+            gap:14px;
+            box-shadow:0 4px 16px rgba(30,58,138,0.06);
+            border:1px solid #EEF2FF;
+        }
+
+        .stat-icon{
+            width:48px;
+            height:48px;
+            border-radius:13px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:22px;
+            flex-shrink:0;
+        }
+
+        .total-card .stat-icon{ background:#DBEAFE; }
+        .pending-card .stat-icon{ background:#FEF3C7; }
+        .completed-card .stat-icon{ background:#DCFCE7; }
+        .today-card .stat-icon{ background:#EDE9FE; }
+
+        .stat-info{
+            display:flex;
+            flex-direction:column;
+            gap:3px;
+            min-width:0;
+        }
+
+        .stat-label{
+            font-size:12px;
+            color:#64748B;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:0.4px;
+        }
+
+        .stat-value{
+            font-size:23px;
+            font-weight:800;
+            color:#1E293B;
+            white-space:nowrap;
+        }
+
+        .total-card .stat-value{ color:#1D4ED8; }
+        .pending-card .stat-value{ color:#B45309; }
+        .completed-card .stat-value{ color:#15803D; }
+        .today-card .stat-value{ color:#6D28D9; }
+
+        @media(max-width:800px){
+            .stat-cards{ grid-template-columns:repeat(2, 1fr); }
+        }
+
+        /* ── TWO COLUMN LAYOUT ── */
+        .dashboard-grid{
+            display:grid;
+            grid-template-columns:280px 1fr;
+            gap:20px;
+            align-items:start;
+        }
+
+        .left-col{
+            display:flex;
+            flex-direction:column;
+            gap:20px;
+        }
+
+        @media(max-width:820px){
+            .dashboard-grid{ grid-template-columns:1fr; }
+        }
+
+        .side-card{
+            background:white;
+            border-radius:16px;
+            padding:20px;
+            box-shadow:0 4px 16px rgba(30,58,138,0.06);
+            border:1px solid #EEF2FF;
+        }
+
+        .side-card h4{
+            margin:0 0 14px 0;
+            font-size:14px;
+            color:#1E3A8A;
+        }
+
+        /* ── CATEGORIES ── */
+        .category-list{
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+        }
+
+        .category-item{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:9px 12px;
+            border-radius:10px;
+            cursor:pointer;
+            font-size:13.5px;
+            font-weight:600;
+            color:#334155;
+            transition:0.15s;
+        }
+
+        .category-item:hover{
+            background:#F1F5F9;
+        }
+
+        .category-item.active{
+            background:#EFF6FF;
+            color:#1D4ED8;
+        }
+
+        .cat-count{
+            background:#E2E8F0;
+            color:#475569;
+            font-size:11.5px;
+            font-weight:700;
+            padding:2px 9px;
+            border-radius:20px;
+        }
+
+        .category-item.active .cat-count{
+            background:#2563EB;
+            color:white;
+        }
+
+        /* ── STREAK ── */
+        .streak-row{
+            display:flex;
+            justify-content:space-between;
+            gap:4px;
+            width:100%;
+            box-sizing:border-box;
+        }
+
+        .streak-day{
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:5px;
+            flex:1;
+            min-width:0;
+        }
+
+        .streak-dot{
+            width:26px;
+            height:26px;
+            box-sizing:border-box;
+            border-radius:50%;
+            background:#F1F5F9;
+            border:1.5px solid #E2E8F0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:11px;
+            flex-shrink:0;
+        }
+
+        .streak-dot.done{
+            background:#DCFCE7;
+            border-color:#22C55E;
+        }
+
+        .streak-dot.today{
+            border-color:#2563EB;
+        }
+
+        .streak-label{
+            font-size:10px;
+            color:#94A3B8;
+            font-weight:600;
+        }
+
+        /* ── TASK PANEL (right column) ── */
+        .task-panel{
+            background:white;
+            border-radius:16px;
+            padding:24px;
+            box-shadow:0 4px 16px rgba(30,58,138,0.06);
+            border:1px solid #EEF2FF;
+        }
+
+        .task-toolbar{
+            display:flex;
+            gap:10px;
+            margin-bottom:16px;
+            flex-wrap:wrap;
+        }
+
+        .task-toolbar input[type="text"]{
+            flex:2;
+            min-width:180px;
+            padding:11px 14px;
+            border:1px solid #CBD5E1;
+            border-radius:9px;
+            font-size:14px;
+            box-sizing:border-box;
+        }
+
+        .task-toolbar select{
+            flex:1;
+            min-width:130px;
+            padding:11px 14px;
+            border:1px solid #CBD5E1;
+            border-radius:9px;
+            font-size:14px;
+            background:white;
+            cursor:pointer;
+            box-sizing:border-box;
+        }
+
+        .cat-badge{
+            display:inline-block;
+            font-size:11px;
+            font-weight:700;
+            padding:3px 10px;
+            border-radius:20px;
+            margin-left:10px;
+            vertical-align:middle;
+        }
+
+        .cat-badge.cat-Work{ background:#DBEAFE; color:#1D4ED8; }
+        .cat-badge.cat-Study{ background:#EDE9FE; color:#6D28D9; }
+        .cat-badge.cat-Personal{ background:#FEF3C7; color:#B45309; }
+        .cat-badge.cat-Health{ background:#FEE2E2; color:#B91C1C; }
+        .cat-badge.cat-Other{ background:#E2E8F0; color:#475569; }
+
+        .no-results{
+            text-align:center;
+            color:#94A3B8;
+            padding:25px;
+            font-style:italic;
+            display:none;
+        }
+        .title{
+            text-align:center;
+            font-size:36px;
+            color:#4a77d4;
+            margin-top:40px;
+            margin-bottom:5px;
+        }
+        
+
+        
+        .inputt{
+            display:flex;
+            gap:10px;
+            margin-bottom:10px;
+            flex-wrap:wrap;
+        }
+
+        /* ── ONE-CLICK CATEGORY PILLS (used when adding a task) ── */
+        .task-cat-pills{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            margin-bottom:20px;
+        }
+
+        .task-cat-pill{
+            background:#F1F5F9;
+            color:#475569;
+            border:1.5px solid transparent;
+            padding:7px 14px;
+            border-radius:20px;
+            font-size:13px;
+            font-weight:600;
+            cursor:pointer;
+            transition:0.15s;
+        }
+
+        .task-cat-pill:hover{
+            background:#E2E8F0;
+        }
+
+        .task-cat-pill.active{
+            background:#EFF6FF;
+            color:#1D4ED8;
+            border-color:#93C5FD;
+        }
+
+        #box{
+            flex:1;
+            min-width:200px;
+            padding:12px;
+            border:1px solid #CBD5E1;
+            border-radius:8px;
+            font-size:16px;
+            box-sizing:border-box;
+        }
+
+        .inputt button{
+            background:#4a77d4;
+            color:white;
+            border:none;
+            border-radius:8px;
+            padding:12px 20px;
+            cursor:pointer;
+            font-size:15px;
+        }
+
+        .inputt button:hover{
+            background:#3f68be;
+        }
+
+        #tasklist{
+            list-style:none;
+            padding:0;
+        }
+        
+        #tasklist li{
+            background:#F8FAFC;
+            border:1px solid #E5E7EB;
+            border-radius:10px;
+            padding:15px 20px;
+            margin-bottom:12px;
+
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+
+            transition:0.3s;
+        }
+        .empty{
+            text-align:center;
+            color:gray;
+            padding:25px;
+            font-style:italic;
+        }
+        #tasklist li:hover{
+            transform:translateY(-2px);
+            box-shadow:0 4px 12px rgba(0,0,0,0.1);
+        }
+        .delete{
+            background:#EF4444;
+            color:white;
+            border:none;
+            border-radius:6px;
+            padding:7px 14px;
+            cursor:pointer;
+            margin-left:5px;
+            font-weight:500;
+            transition:0.3s;
+        }
+
+        .delete:hover{
+            background:#DC2626;
+            transform:scale(1.05);
+        }
+
+        .update{
+            background:#3B82F6;
+            color:white;
+            border:none;
+            border-radius:6px;
+            padding:7px 14px;
+            cursor:pointer;
+            margin-left:5px;
+            font-weight:500;
+            transition:0.3s;
+        }
+
+        .update:hover{
+            background:#2563EB;
+            transform:scale(1.05);
+        }
+        .complete{
+            background:#10B981;
+            color:white;
+            border:none;
+            border-radius:6px;
+            padding:7px 14px;
+            cursor:pointer;
+            margin-left:5px;
+            font-weight:500;
+            transition:0.3s;
+        }
+
+        .complete:hover{
+            background:#059669;
+            transform:scale(1.05);
+        }
+        button:hover{
+            transform: translateY(-2px);
+        }
+        .taskname{
+            font-weight:bold;
+            font-size:20px;
+            color:#1E293B;
+        }
+        .deleteall{
+            background:#EF4444;
+            color:white;
+            border:none;
+            border-radius:8px;
+            padding:12px 20px;
+            cursor:pointer;
+        }
+
+
+        .actions{
+            display:flex;
+            gap:10px;
+        }
+        .done{
+            text-decoration:line-through;
+            color:gray;
+            opacity:0.7;
+        }
+
+        .notice-banner{
+            display:none;
+            width:500px;
+            margin:0 auto 20px auto;
+            background:#EFF6FF;
+            color:#1D4ED8;
+            border:1px solid #BFDBFE;
+            border-radius:10px;
+            padding:12px 18px;
+            font-size:14px;
+            font-weight:600;
+            text-align:center;
+        }
+
+        .notice-banner.show{
+            display:block;
+        }
+
+        .notice-banner.warn{
+            background:#FEF2F2;
+            color:#B91C1C;
+            border-color:#FECACA;
+        }
+
+        .modal-overlay{
+            display:none;
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background:rgba(30,58,138,0.45);
+            z-index:2000;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .modal-overlay.show{
+            display:flex;
+        }
+
+        .modal-box{
+            background:white;
+            width:420px;
+            border-radius:16px;
+            padding:30px;
+            box-shadow:0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .modal-box h3{
+            color:#1E3A8A;
+            margin-top:0;
+            margin-bottom:15px;
+        }
+
+        .modal-box input{
+            width:100%;
+            padding:12px;
+            border:1px solid #CBD5E1;
+            border-radius:8px;
+            font-size:15px;
+            box-sizing:border-box;
+        }
+
+        .modal-buttons{
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+            margin-top:20px;
+        }
+
+        .modal-save,
+        .modal-cancel{
+            padding:10px 20px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:600;
+            font-size:14px;
+        }
+
+        .modal-save{
+            background:#4a77d4;
+            color:white;
+        }
+
+        .modal-save:hover{
+            background:#355FC0;
+        }
+
+        .modal-cancel{
+            background:#E5E7EB;
+            color:#1F2937;
+        }
+
+        .modal-cancel:hover{
+            background:#D1D5DB;
+        }
+
+        /* ── PROGRESS SECTION ── */
+        .progress-section{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:16px;
+            margin-bottom:25px;
+        }
+        .progress-card{
+            background:#F8FAFC;
+            border:1px solid #E2E8F0;
+            border-radius:12px;
+            padding:16px 18px;
+        }
+        .progress-card h4{
+            margin:0 0 10px 0;
+            font-size:13px;
+            font-weight:700;
+            color:#1E3A8A;
+            display:flex;
+            align-items:center;
+            gap:6px;
+        }
+        .progress-bar-bg{
+            background:#E2E8F0;
+            border-radius:99px;
+            height:10px;
+            overflow:hidden;
+        }
+        .progress-bar-fill{
+            height:100%;
+            border-radius:99px;
+            background:linear-gradient(90deg,#2563EB,#60A5FA);
+            width:0%;
+            transition:width 0.6s ease;
+        }
+        .progress-bar-fill.overall-fill{
+            background:linear-gradient(90deg,#7C3AED,#A78BFA);
+        }
+        .progress-meta{
+            display:flex;
+            justify-content:space-between;
+            font-size:12px;
+            color:#64748B;
+            margin-top:6px;
+        }
+        .progress-sub{
+            font-size:11px;
+            color:#94A3B8;
+            margin-top:8px;
+        }
+        @media(max-width:700px){
+            .progress-section{ grid-template-columns:1fr; }
+        }
+        </style>
+    </head>
+    <body>
+        <div class="topp">
+
+        <header class="header">
+
+            <div class="login-left-spacer"></div>
+
+            <div class="cent">
+                <a href="index.html" class="dd"><h1>Daily Desk</h1></a>
+                <h4>Your Daily Productivity Hub</h4>
+            </div>
+
+            <div class="login">
+                <a href="login.html" class="log">Login</a>
+            </div>
+
+        </header>
+
+        <nav>
+            <ul class="navbar">
+                <li><a href="index.html">🏠 Home</a></li>
+                <li><a href="money.html">💰 Money</a></li>
+                <li><a href="todo.html" class="active-nav">✅ Task</a></li>
+                <li><a href="book.html">📚 Book</a></li>
+                <li><a href="diary.html">📔 Diary</a></li>
+            </ul>
+        </nav>
+
+    </div>
+
+    <h2 class="title">Task Manager</h2>
+    <p style="text-align:center;color:gray;font-style:italic;">
+        Plan your day before it begins.
+    </p>
+
+    <div id="noticeBanner" class="notice-banner"></div>
+
+    <div class="dashboard">
+
+        <div class="stat-cards">
+            <div class="stat-card total-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <span class="stat-label">Total</span>
+                    <span class="stat-value" id="total">0</span>
+                </div>
+            </div>
+            <div class="stat-card pending-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-label">Pending</span>
+                    <span class="stat-value" id="pending">0</span>
+                </div>
+            </div>
+            <div class="stat-card completed-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-value" id="complete">0</span>
+                </div>
+            </div>
+            <div class="stat-card today-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <span class="stat-label">Today's Progress</span>
+                    <span class="stat-value" id="todayProgPctCard">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-card">
+                <h4>📊 Today's Progress</h4>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="todayProgFill" style="width:0%"></div></div>
+                <div class="progress-meta">
+                    <span id="todayProgLabel">0 of 0 tasks done</span>
+                    <span id="todayProgPct">0%</span>
+                </div>
+            </div>
+            <div class="progress-card">
+                <h4>📈 Overall Progress</h4>
+                <div class="progress-bar-bg"><div class="progress-bar-fill overall-fill" id="overallProgFill" style="width:0%"></div></div>
+                <div class="progress-meta">
+                    <span>Last 30 days avg</span>
+                    <span id="overallProgPct">0%</span>
+                </div>
+                <div class="progress-sub" id="overallProgSub">Loading your usage history...</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="left-col">
+
+                <div class="side-card">
+                    <h4>📂 Categories</h4>
+                    <div class="category-list" id="categoryList">
+                        <div class="category-item active" data-category="all" onclick="selectCategory('all')">
+                            <span>🗂️ All</span><span class="cat-count" id="countAll">0</span>
+                        </div>
+                        <div class="category-item" data-category="Work" onclick="selectCategory('Work')">
+                            <span>💼 Work</span><span class="cat-count" id="countWork">0</span>
+                        </div>
+                        <div class="category-item" data-category="Study" onclick="selectCategory('Study')">
+                            <span>📚 Study</span><span class="cat-count" id="countStudy">0</span>
+                        </div>
+                        <div class="category-item" data-category="Personal" onclick="selectCategory('Personal')">
+                            <span>🧍 Personal</span><span class="cat-count" id="countPersonal">0</span>
+                        </div>
+                        <div class="category-item" data-category="Health" onclick="selectCategory('Health')">
+                            <span>❤️ Health</span><span class="cat-count" id="countHealth">0</span>
+                        </div>
+                        <div class="category-item" data-category="Other" onclick="selectCategory('Other')">
+                            <span>🔹 Other</span><span class="cat-count" id="countOther">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-card">
+                    <h4>🔥 7-Day Task Streak</h4>
+                    <div class="streak-row" id="streakRow"></div>
+                </div>
+
+                <div class="side-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                        <span style="font-weight:700;color:#1E3A8A;font-size:14px;">🔁 Recurring Tasks</span>
+                        <button onclick="toggleRecurring()" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Manage</button>
+                    </div>
+                    <div id="recurringList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+                    <div id="recurringForm" style="display:none;margin-top:10px;">
+                        <div style="display:flex;gap:8px;margin-bottom:8px;">
+                            <input type="text" id="recurringInput" placeholder="e.g. Yoga, Reading..." style="flex:1;padding:9px 12px;border:1.5px solid #DBEAFE;border-radius:8px;font-size:13px;outline:none;box-sizing:border-box;">
+                            <button onclick="addRecurring()" style="background:#2563EB;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Add</button>
+                        </div>
+                        <div class="task-cat-pills" id="recurringCatPills" style="margin-bottom:8px;">
+                            <button type="button" class="task-cat-pill" data-cat="Work" onclick="selectRecurringCategory('Work')" style="font-size:11.5px;padding:5px 10px;">💼 Work</button>
+                            <button type="button" class="task-cat-pill" data-cat="Study" onclick="selectRecurringCategory('Study')" style="font-size:11.5px;padding:5px 10px;">📚 Study</button>
+                            <button type="button" class="task-cat-pill" data-cat="Personal" onclick="selectRecurringCategory('Personal')" style="font-size:11.5px;padding:5px 10px;">🧍 Personal</button>
+                            <button type="button" class="task-cat-pill" data-cat="Health" onclick="selectRecurringCategory('Health')" style="font-size:11.5px;padding:5px 10px;">❤️ Health</button>
+                            <button type="button" class="task-cat-pill active" data-cat="Other" onclick="selectRecurringCategory('Other')" style="font-size:11.5px;padding:5px 10px;">🔹 Other</button>
+                        </div>
+                        <p style="font-size:11px;color:#94A3B8;margin:0;">Click any recurring task chip to add it to today's tasks instantly.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="task-panel">
+
+                <div class="task-toolbar">
+                    <input type="text" id="searchBox" placeholder="🔍 Search tasks..." oninput="applyFilters()">
+                    <select id="statusFilter" onchange="applyFilters()">
+                        <option value="all">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="inputt">
+                    <input type="text" id="box" placeholder="enter task">
+                    <button onclick="add()">Add</button>
+                    <button onclick="askDeleteAll()">Delete All</button>
+                </div>
+
+                <div class="task-cat-pills" id="taskCatPills">
+                    <button type="button" class="task-cat-pill" data-cat="Work" onclick="selectTaskCategory('Work')">💼 Work</button>
+                    <button type="button" class="task-cat-pill" data-cat="Study" onclick="selectTaskCategory('Study')">📚 Study</button>
+                    <button type="button" class="task-cat-pill" data-cat="Personal" onclick="selectTaskCategory('Personal')">🧍 Personal</button>
+                    <button type="button" class="task-cat-pill" data-cat="Health" onclick="selectTaskCategory('Health')">❤️ Health</button>
+                    <button type="button" class="task-cat-pill active" data-cat="Other" onclick="selectTaskCategory('Other')">🔹 Other</button>
+                </div>
+
+                <ul id="tasklist">
+                   <p id="empty" class="empty">
+                        📝 No tasks yet.<br>
+                        Start planning your day.
+                    </p>
+                </ul>
+                <p id="noResults" class="no-results">🔍 No tasks match your search/filter.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-box">
+            <h3>✏️ Update Task</h3>
+            <input type="text" id="editInput">
+            <select id="editCategory" style="width:100%;padding:12px;border:1px solid #CBD5E1;border-radius:8px;font-size:15px;box-sizing:border-box;margin-top:10px;">
+                <option value="Work">💼 Work</option>
+                <option value="Study">📚 Study</option>
+                <option value="Personal">🧍 Personal</option>
+                <option value="Health">❤️ Health</option>
+                <option value="Other">🔹 Other</option>
+            </select>
+            <div class="modal-buttons">
+                <button class="modal-cancel" onclick="closeEditModal()">Cancel</button>
+                <button class="modal-save" onclick="saveEdit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete All Confirmation -->
+    <div id="confirmOverlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(30,58,138,0.45);z-index:2000;justify-content:center;align-items:center;">
+        <div style="background:white;padding:30px;border-radius:16px;text-align:center;width:320px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+            <p style="font-size:17px;color:#1F2937;margin-bottom:20px;font-weight:600;">⚠️ Delete all tasks?</p>
+            <div style="display:flex;justify-content:center;gap:15px;">
+                <button onclick="confirmDeleteAll()" style="background:#DC2626;color:white;border:none;padding:10px 25px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600;">Yes</button>
+                <button onclick="closeConfirm()" style="background:#E5E7EB;color:#1F2937;border:none;padding:10px 25px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600;">No</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let pending = 0;
+    let completed = 0;
+    let total = 0;
+    let currentEditLi = null;
+
+    let loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+    function showNotice(message, isWarning){
+        let banner = document.getElementById("noticeBanner");
+        banner.textContent = message;
+        banner.classList.add("show");
+
+        if(isWarning){
+            banner.classList.add("warn");
+        }
+        else{
+            banner.classList.remove("warn");
+        }
+
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(function(){
+            banner.classList.remove("show");
+        }, 3500);
+    }
+
+    function checkEmpty(){
+        let list = document.getElementById("tasklist");
+
+        if(list.children.length === 0){
+            list.innerHTML =
+            '<p id="empty" class="empty">No tasks yet. Start planning your day.</p>';
+        }
+    }
+
+    const CATEGORY_META = {
+        "Work": { icon: "💼" },
+        "Study": { icon: "📚" },
+        "Personal": { icon: "🧍" },
+        "Health": { icon: "❤️" },
+        "Other": { icon: "🔹" }
+    };
+
+    let activeCategory = "all";
+
+    // one-click category pills for the "add task" row -- remembers the last
+    // pick so adding several tasks of the same category needs zero clicks
+    let selectedTaskCategory = "Other";
+
+    function selectTaskCategory(category){
+        selectedTaskCategory = category;
+
+        document.querySelectorAll("#taskCatPills .task-cat-pill").forEach(function(pill){
+            pill.classList.toggle("active", pill.dataset.cat === category);
+        });
+    }
+
+    // same idea, but for the recurring-task "Manage" panel -- kept separate
+    // so picking a category there never affects the main add-task pills
+    let selectedRecurringCategory = "Other";
+
+    function selectRecurringCategory(category){
+        selectedRecurringCategory = category;
+
+        document.querySelectorAll("#recurringCatPills .task-cat-pill").forEach(function(pill){
+            pill.classList.toggle("active", pill.dataset.cat === category);
+        });
+    }
+
+    function buildTaskElement(taskId, taskName, status, category){
+
+        category = category && CATEGORY_META[category] ? category : "Other";
+
+        let li = document.createElement("li");
+        li.dataset.id = taskId;
+        li.dataset.category = category;
+        li.dataset.status = status;
+        li.dataset.name = taskName.toLowerCase();
+
+        let taskWrap = document.createElement("div");
+        taskWrap.style.display = "flex";
+        taskWrap.style.alignItems = "center";
+        taskWrap.style.flexWrap = "wrap";
+
+        let taskSpan = document.createElement("span");
+        taskSpan.textContent = taskName;
+        taskSpan.className = "taskname";
+
+        let catBadge = document.createElement("span");
+        catBadge.className = "cat-badge cat-" + category;
+        catBadge.textContent = CATEGORY_META[category].icon + " " + category;
+
+        taskWrap.appendChild(taskSpan);
+        taskWrap.appendChild(catBadge);
+        li.appendChild(taskWrap);
+
+        let actions = document.createElement("div");
+        actions.className = "actions";
+
+        let delBtn = document.createElement("button");
+        delBtn.innerText = "Delete";
+        delBtn.className = "delete";
+
+        let upda = document.createElement("button");
+        upda.innerText = "Update";
+        upda.className = "update";
+
+        let compBtn = document.createElement("button");
+        compBtn.innerText = "Complete";
+        compBtn.className = "complete";
+
+        if(status === "Completed"){
+            li.classList.add("done");
+            compBtn.disabled = true;
+            upda.disabled = true;
+            delBtn.disabled = true;
+        }
+
+        delBtn.onclick = async function(){
+
+            try{
+                let response = await fetch("add-task.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "delete", taskId: li.dataset.id })
+                });
+
+                let result = await response.json();
+
+                if(result.success){
+
+                    if(li.classList.contains("done")){
+                        completed--;
+                        document.getElementById("complete").innerHTML = completed;
+                    }
+                    else{
+                        pending--;
+                        if(pending >= 0){
+                            document.getElementById("pending").innerHTML = pending;
+                        }
+                    }
+
+                    total--;
+                    document.getElementById("total").innerHTML = total;
+
+                    li.remove();
+                    checkEmpty();
+                    updateTodayProgress();
+                    updateCategoryCounts();
+                }
+                else{
+                    showNotice(result.message, true);
+                }
+            }
+            catch(error){
+                showNotice("Could not delete task. Please try again.", true);
+            }
+        };
+
+        upda.onclick = function(){
+            currentEditLi = li;
+            document.getElementById("editInput").value = taskSpan.textContent;
+            document.getElementById("editCategory").value = li.dataset.category;
+            document.getElementById("modalOverlay").classList.add("show");
+        };
+
+        compBtn.onclick = async function(){
+
+            try{
+                let response = await fetch("add-task.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "complete", taskId: li.dataset.id })
+                });
+
+                let result = await response.json();
+
+                if(result.success){
+                    li.classList.add("done");
+                    li.dataset.status = "Completed";
+                    completed++;
+                    pending--;
+
+                    document.getElementById("pending").innerHTML = pending;
+                    document.getElementById("complete").innerHTML = completed;
+
+                    compBtn.disabled = true;
+                    upda.disabled = true;
+                    delBtn.disabled = true;
+
+                    updateTodayProgress();
+                    applyFilters();
+                }
+                else{
+                    showNotice(result.message, true);
+                }
+            }
+            catch(error){
+                showNotice("Could not complete task. Please try again.", true);
+            }
+        };
+
+        actions.appendChild(delBtn);
+        actions.appendChild(upda);
+        actions.appendChild(compBtn);
+        li.appendChild(actions);
+
+        return li;
+    }
+
+    async function loadTasks(){
+
+        if(!loggedInUser){
+            return;
+        }
+
+        try{
+            let response = await fetch("add-task.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get", userId: loggedInUser.id })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+
+                let list = document.getElementById("tasklist");
+                list.innerHTML = "";
+
+                pending = 0;
+                completed = 0;
+                total = 0;
+
+                result.tasks.forEach(function(task){
+                    let li = buildTaskElement(task.id, task.task_name, task.status, task.category);
+                    list.appendChild(li);
+
+                    total++;
+                    if(task.status === "Completed"){
+                        completed++;
+                    }
+                    else{
+                        pending++;
+                    }
+                });
+
+                document.getElementById("total").innerHTML = total;
+                document.getElementById("pending").innerHTML = pending;
+                document.getElementById("complete").innerHTML = completed;
+
+                checkEmpty();
+                updateTodayProgress();
+                updateCategoryCounts();
+                applyFilters();
+            }
+        }
+        catch(error){
+            showNotice("Could not load tasks.", true);
+        }
+    }
+
+    function deleteAll(){
+
+        if(!loggedInUser){
+            showNotice("Please log in first", true);
+            return;
+        }
+
+        fetch("tasks.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "deleteAll", userId: loggedInUser.id })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if(result.success){
+                document.getElementById("tasklist").innerHTML =
+                '<p id="empty" class="empty">No tasks yet. Start planning your day.</p>';
+
+                pending = 0;
+                completed = 0;
+                total = 0;
+
+                document.getElementById("pending").innerHTML = pending;
+                document.getElementById("complete").innerHTML = completed;
+                document.getElementById("total").innerHTML = total;
+                updateTodayProgress();
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        })
+        .catch(() => {
+            showNotice("Could not delete tasks. Please try again.", true);
+        });
+    }
+
+    async function add(){
+
+        if(!loggedInUser){
+            showNotice("Please log in to add tasks", true);
+            return;
+        }
+
+        let input = document.getElementById("box");
+        let taskText = input.value.trim();
+        let category = selectedTaskCategory;
+
+        if(taskText === ""){
+            showNotice("Please enter a task", true);
+            return;
+        }
+
+        try{
+            let response = await fetch("add-task.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "add", userId: loggedInUser.id, taskName: taskText, category: category })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+
+                let li = buildTaskElement(result.taskId, taskText, "Pending", category);
+
+                let empty = document.getElementById("empty");
+                if(empty){
+                    empty.remove();
+                }
+
+                pending++;
+                total++;
+                document.getElementById("total").innerHTML = total;
+                document.getElementById("pending").innerHTML = pending;
+
+                document.getElementById("tasklist").appendChild(li);
+
+                input.value = "";
+                updateTodayProgress();
+                updateCategoryCounts();
+                applyFilters();
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Could not add task. Please try again.", true);
+        }
+    }
+
+    function closeEditModal(){
+        document.getElementById("modalOverlay").classList.remove("show");
+        currentEditLi = null;
+    }
+
+    async function saveEdit(){
+        let newTask = document.getElementById("editInput").value.trim();
+        let newCategory = document.getElementById("editCategory").value;
+
+        if(newTask === ""){
+            showNotice("Task cannot be empty", true);
+            return;
+        }
+
+        if(!currentEditLi){
+            closeEditModal();
+            return;
+        }
+
+        try{
+            let response = await fetch("add-task.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "update", taskId: currentEditLi.dataset.id, taskName: newTask, category: newCategory })
+            });
+
+            let result = await response.json();
+
+            if(result.success){
+                let nameSpan = currentEditLi.querySelector(".taskname");
+                let badgeSpan = currentEditLi.querySelector(".cat-badge");
+
+                nameSpan.textContent = newTask;
+                badgeSpan.className = "cat-badge cat-" + newCategory;
+                badgeSpan.textContent = CATEGORY_META[newCategory].icon + " " + newCategory;
+
+                currentEditLi.dataset.category = newCategory;
+                currentEditLi.dataset.name = newTask.toLowerCase();
+
+                updateCategoryCounts();
+                applyFilters();
+                closeEditModal();
+            }
+            else{
+                showNotice(result.message, true);
+            }
+        }
+        catch(error){
+            showNotice("Could not update task. Please try again.", true);
+        }
+    }
+
+    // ── DELETE ALL CONFIRMATION ──
+    function askDeleteAll(){
+        let overlay = document.getElementById("confirmOverlay");
+        overlay.style.display = "flex";
+    }
+
+    function closeConfirm(){
+        document.getElementById("confirmOverlay").style.display = "none";
+    }
+
+    function confirmDeleteAll(){
+        if(!loggedInUser){ showNotice("Please log in first", true); closeConfirm(); return; }
+        fetch("add-task.php", {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({ action:"deleteAll", userId:loggedInUser.id })
+        })
+        .then(r => r.json())
+        .then(result => {
+            if(result.success){
+                document.getElementById("tasklist").innerHTML = '<p id="empty" class="empty">No tasks yet. Start planning your day.</p>';
+                pending=0; completed=0; total=0;
+                document.getElementById("pending").innerHTML=pending;
+                document.getElementById("complete").innerHTML=completed;
+                document.getElementById("total").innerHTML=total;
+                updateTodayProgress();
+                updateCategoryCounts();
+                document.getElementById("noResults").style.display = "none";
+                showNotice("All tasks deleted", false);
+            } else { showNotice(result.message, true); }
+        })
+        .catch(() => showNotice("Could not delete tasks.", true));
+        closeConfirm();
+    }
+
+    // ── RECURRING TASKS ──
+    function toggleRecurring(){
+        let form = document.getElementById("recurringForm");
+        form.style.display = form.style.display === "none" ? "block" : "none";
+    }
+
+    async function loadRecurring(){
+        if(!loggedInUser) return;
+        try{
+            let res = await fetch("recurring_tasks.php", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({ action:"get", userId:loggedInUser.id })
+            });
+            let data = await res.json();
+            if(data.success) renderRecurring(data.tasks);
+        } catch(e){}
+    }
+
+    function renderRecurring(tasks){
+        let list = document.getElementById("recurringList");
+        list.innerHTML = "";
+        if(tasks.length === 0){
+            list.innerHTML = '<span style="font-size:12px;color:#94A3B8;font-style:italic;">No recurring tasks yet. Click Manage to add some.</span>';
+            return;
+        }
+        tasks.forEach(function(task){
+            let category = task.category && CATEGORY_META[task.category] ? task.category : "Other";
+            let chip = document.createElement("div");
+            chip.style.cssText = "display:flex;align-items:center;gap:6px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:20px;padding:6px 12px;";
+            chip.innerHTML = '<span style="font-size:13px;font-weight:600;color:#1E3A8A;cursor:pointer;" onclick="addRecurringToToday(\''+task.task_name+'\', \''+category+'\')">🔁 '+task.task_name+'</span>'
+                + '<button onclick="deleteRecurring('+task.id+')" style="background:none;border:none;color:#DC2626;cursor:pointer;font-size:14px;padding:0;line-height:1;">✕</button>';
+            list.appendChild(chip);
+        });
+    }
+
+    async function addRecurring(){
+        let input = document.getElementById("recurringInput");
+        let name = input.value.trim();
+        if(!name){ showNotice("Please enter a task name", true); return; }
+        if(!loggedInUser){ showNotice("Please log in first", true); return; }
+        try{
+            let res = await fetch("recurring_tasks.php", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({ action:"add", userId:loggedInUser.id, taskName:name, category:selectedRecurringCategory })
+            });
+            let data = await res.json();
+            if(data.success){
+                input.value="";
+                selectRecurringCategory("Other");
+                loadRecurring();
+                showNotice("Recurring task added", false);
+            }
+            else { showNotice(data.message, true); }
+        } catch(e){ showNotice("Could not add recurring task", true); }
+    }
+
+    async function deleteRecurring(taskId){
+        try{
+            let res = await fetch("recurring_tasks.php", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({ action:"delete", taskId:taskId })
+            });
+            let data = await res.json();
+            if(data.success) loadRecurring();
+        } catch(e){}
+    }
+
+    async function addRecurringToToday(taskName, category){
+        category = category && CATEGORY_META[category] ? category : "Other";
+        if(!loggedInUser){ showNotice("Please log in first", true); return; }
+        try{
+            let res = await fetch("add-task.php", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({ action:"add", userId:loggedInUser.id, taskName:taskName, category:category })
+            });
+            let data = await res.json();
+            if(data.success){
+                let li = buildTaskElement(data.taskId, taskName, "Pending", category);
+                let empty = document.getElementById("empty");
+                if(empty) empty.remove();
+                pending++; total++;
+                document.getElementById("total").innerHTML=total;
+                document.getElementById("pending").innerHTML=pending;
+                document.getElementById("tasklist").appendChild(li);
+                showNotice("Added: "+taskName, false);
+                updateTodayProgress();
+                updateCategoryCounts();
+                applyFilters();
+            } else { showNotice(data.message, true); }
+        } catch(e){ showNotice("Could not add task", true); }
+    }
+
+    // ── PROGRESS TRACKING ──
+    function updateTodayProgress(){
+        let pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+        document.getElementById("todayProgFill").style.width = pct + "%";
+        document.getElementById("todayProgPct").textContent = pct + "%";
+        document.getElementById("todayProgLabel").textContent = completed + " of " + total + " tasks done";
+        document.getElementById("todayProgPctCard").textContent = pct + "%";
+    }
+
+    // ── CATEGORIES ──
+    function updateCategoryCounts(){
+        let counts = { all: 0, Work: 0, Study: 0, Personal: 0, Health: 0, Other: 0 };
+
+        document.querySelectorAll("#tasklist li").forEach(function(li){
+            let cat = li.dataset.category || "Other";
+            counts.all++;
+            counts[cat] = (counts[cat] || 0) + 1;
+        });
+
+        document.getElementById("countAll").textContent = counts.all;
+        document.getElementById("countWork").textContent = counts.Work;
+        document.getElementById("countStudy").textContent = counts.Study;
+        document.getElementById("countPersonal").textContent = counts.Personal;
+        document.getElementById("countHealth").textContent = counts.Health;
+        document.getElementById("countOther").textContent = counts.Other;
+    }
+
+    function selectCategory(category){
+        activeCategory = category;
+
+        document.querySelectorAll(".category-item").forEach(function(item){
+            item.classList.toggle("active", item.dataset.category === category);
+        });
+
+        applyFilters();
+    }
+
+    // ── SEARCH + STATUS + CATEGORY FILTERING (all client-side, no reload needed) ──
+    function applyFilters(){
+        let searchTerm = document.getElementById("searchBox").value.trim().toLowerCase();
+        let statusValue = document.getElementById("statusFilter").value;
+
+        let visibleCount = 0;
+
+        document.querySelectorAll("#tasklist li").forEach(function(li){
+            let matchesSearch = searchTerm === "" || li.dataset.name.includes(searchTerm);
+            let matchesStatus = statusValue === "all" || li.dataset.status === statusValue;
+            let matchesCategory = activeCategory === "all" || li.dataset.category === activeCategory;
+
+            let visible = matchesSearch && matchesStatus && matchesCategory;
+            li.style.display = visible ? "flex" : "none";
+
+            if(visible){
+                visibleCount++;
+            }
+        });
+
+        let noResults = document.getElementById("noResults");
+        let hasAnyTasks = document.querySelectorAll("#tasklist li").length > 0;
+
+        noResults.style.display = (hasAnyTasks && visibleCount === 0) ? "block" : "none";
+    }
+
+    // ── 7-DAY STREAK ──
+    async function loadWeekStreak(){
+        if(!loggedInUser) return;
+
+        try{
+            let res = await fetch("add-task.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "getWeekStreak", userId: loggedInUser.id })
+            });
+            let data = await res.json();
+
+            if(data.success){
+                renderStreak(data.week);
+            }
+        }
+        catch(e){
+            document.getElementById("streakRow").innerHTML =
+                '<p style="font-size:12px;color:#94A3B8;margin:0;">Could not load streak.</p>';
+        }
+    }
+
+    function renderStreak(week){
+        let row = document.getElementById("streakRow");
+        row.innerHTML = "";
+
+        week.forEach(function(day){
+            let dayEl = document.createElement("div");
+            dayEl.className = "streak-day";
+
+            let dot = document.createElement("div");
+            dot.className = "streak-dot" + (day.completed ? " done" : "") + (day.isToday ? " today" : "");
+            dot.title = day.date;
+            dot.textContent = day.completed ? "✓" : "";
+
+            let label = document.createElement("span");
+            label.className = "streak-label";
+            label.textContent = day.label;
+
+            dayEl.appendChild(dot);
+            dayEl.appendChild(label);
+            row.appendChild(dayEl);
+        });
+    }
+
+    async function loadOverallProgress(){
+        if(!loggedInUser) return;
+        try{
+            let res = await fetch("add-task.php", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({ action:"getOverallProgress", userId:loggedInUser.id })
+            });
+            let data = await res.json();
+            if(data.success){
+                document.getElementById("overallProgFill").style.width = data.overallPct + "%";
+                document.getElementById("overallProgPct").textContent = data.overallPct + "%";
+
+                let daysUsed = data.totalDaysUsed || 0;
+                let dayWord = daysUsed === 1 ? "day" : "days";
+                let sub = daysUsed === 0
+                    ? "Start adding tasks to build your streak!"
+                    : "Based on " + data.daysTracked + " active day" + (data.daysTracked === 1 ? "" : "s") + " in the last 30 · using Task Manager for " + daysUsed + " " + dayWord + " total";
+                document.getElementById("overallProgSub").textContent = sub;
+            }
+        } catch(e){
+            document.getElementById("overallProgSub").textContent = "Could not load overall progress.";
+        }
+    }
+
+    loadTasks();
+    loadRecurring();
+    loadOverallProgress();
+    loadWeekStreak();
+</script>
+
+
+<script src="auth-nav.js?v=4"></script>
+<script src="Extera.js?v=4"></script>
+
+
+
+</body>
+</html>

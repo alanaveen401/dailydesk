@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Privacy Policy | DailyDesk</title>
+    <meta name="description" content="Read the DailyDesk Privacy Policy to understand how account information and personal data are collected and used.">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #F0F4FF;
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #334155;
+        }
+
+        /* ── HEADER — SAME AS OTHER PAGES ── */
+        .topp {
+            background: linear-gradient(135deg, #1E3A8A, #4a77d4);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            color: white;
+        }
+
+        .login-left-spacer {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .cent {
+            flex: 1;
+            text-align: center;
+        }
+
+        .cent h1 {
+            margin: 0;
+            font-size: 44px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .cent h4 {
+            margin: 4px 0 0 0;
+            font-weight: 400;
+            color: #BFDBFE;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .login {
+            flex: 1;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .log {
+            color: white;
+            text-decoration: none;
+            border: 1.5px solid rgba(255,255,255,0.6);
+            padding: 8px 18px;
+            border-radius: 20px;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+
+        .log:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .dd {
+            color: white;
+            text-decoration: none;
+        }
+
+        /* ── NAVBAR — SAME AS OTHER PAGES ── */
+        nav {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 6px;
+            margin: 0;
+            padding: 10px 16px;
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+            padding: 8px 20px;
+            border-radius: 20px;
+            transition: 0.2s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar a:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .navbar a.active-nav {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            font-weight: 700;
+        }
+
+        /* ── PRIVACY POLICY CONTENT ── */
+        .page-title {
+            text-align: center;
+            color: #4a77d4;
+            font-size: 34px;
+            margin: 38px 0 6px;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #64748B;
+            font-size: 14px;
+            margin: 0 15px 25px;
+        }
+
+        .privacy-container {
+            max-width: 900px;
+            margin: 0 auto 55px;
+            padding: 0 20px;
+        }
+
+        .privacy-card {
+            background: white;
+            padding: 35px 40px;
+            border-radius: 16px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 16px rgba(30,58,138,0.06);
+        }
+
+        .privacy-card h2 {
+            color: #1E3A8A;
+            font-size: 19px;
+            margin-top: 27px;
+            margin-bottom: 9px;
+        }
+
+        .privacy-card h2:first-child {
+            margin-top: 0;
+        }
+
+        .privacy-card p,
+        .privacy-card li {
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .privacy-card ul {
+            padding-left: 22px;
+        }
+
+        .privacy-card li {
+            margin-bottom: 5px;
+        }
+
+        .last-updated {
+            color: #64748B;
+            font-size: 12px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        /* ── FOOTER — SAME AS OTHER PAGES ── */
+        .tool-footer {
+            background: linear-gradient(135deg, #1E3A8A, #4a77d4);
+            color: white;
+            text-align: center;
+            padding: 20px 15px;
+            cursor: pointer;
+        }
+
+        .tf-hint {
+            font-size: 12px;
+            color: #BFDBFE;
+            margin: 0 0 8px;
+        }
+
+        .tf-copy {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .dev-credit {
+            font-size: 12px;
+            color: #BFDBFE;
+            margin: 5px 0 0;
+        }
+
+        /* ── MOBILE RESPONSIVE ── */
+        @media(max-width: 650px) {
+            .header {
+                padding: 12px 10px;
+            }
+
+            .cent h1 {
+                font-size: 30px;
+            }
+
+            .cent h4 {
+                font-size: 10px;
+            }
+
+            .login-left-spacer,
+            .login {
+                min-width: 45px;
+            }
+
+            .log {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .navbar {
+                gap: 2px;
+                padding: 8px 4px;
+                flex-wrap: wrap;
+            }
+
+            .navbar a {
+                padding: 7px 9px;
+                font-size: 12px;
+            }
+
+            .page-title {
+                font-size: 28px;
+                margin-top: 28px;
+            }
+
+            .privacy-card {
+                padding: 24px 20px;
+            }
+
+            .privacy-card h2 {
+                font-size: 17px;
+            }
+
+            .privacy-card p,
+            .privacy-card li {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SAME HEADER AND NAVIGATION AS OTHER PAGES -->
+    <div class="topp">
+
+        <header class="header">
+            <div class="login-left-spacer"></div>
+
+            <div class="cent">
+                <a href="index.html" class="dd">
+                    <h1>Daily Desk</h1>
+                </a>
+                <h4>Your Daily Productivity Hub</h4>
+            </div>
+
+            <div class="login">
+                <a href="login.html" class="log">Login</a>
+            </div>
+        </header>
+
+        <nav>
+            <ul class="navbar">
+                <li><a href="index.html">🏠 Home</a></li>
+                <li><a href="money.html">💰 Money</a></li>
+                <li><a href="todo.html">✅ Task</a></li>
+                <li><a href="book.html">📚 Book</a></li>
+                <li><a href="diary.html">📔 Diary</a></li>
+            </ul>
+        </nav>
+
+    </div>
+
+    <!-- PRIVACY POLICY -->
+    <h2 class="page-title">Privacy Policy</h2>
+    <p class="page-subtitle">
+        Your privacy matters to us. Here's how DailyDesk handles your information.
+    </p>
+
+    <div class="privacy-container">
+
+        <div class="privacy-card">
+
+            <h2>1. Introduction</h2>
+            <p>
+                Welcome to DailyDesk — Your Daily Productivity Hub.
+                This Privacy Policy explains what information may be collected
+                when you use our website and how that information is used.
+                By using DailyDesk, you agree to the practices described here.
+            </p>
+
+            <h2>2. Information We Collect</h2>
+            <p>
+                When you create an account, we may collect the following
+                information:
+            </p>
+            <ul>
+                <li>Username</li>
+                <li>Mobile number</li>
+                <li>Email address</li>
+                <li>Password</li>
+            </ul>
+
+            <p>
+                When you use DailyDesk, you may also enter information such as:
+            </p>
+            <ul>
+                <li>Daily tasks and to-do lists</li>
+                <li>Books and reading progress</li>
+                <li>Expenses and savings records</li>
+                <li>Personal diary entries</li>
+            </ul>
+
+            <h2>3. How We Use Your Information</h2>
+            <p>
+                The information collected is used to:
+            </p>
+            <ul>
+                <li>Create and manage your DailyDesk account.</li>
+                <li>Allow you to access your personal productivity tools.</li>
+                <li>Save and display your tasks, books, expenses and diary records.</li>
+                <li>Help verify your account when you request a password reset.</li>
+                <li>Maintain and improve the website.</li>
+            </ul>
+
+            <h2>4. Account and Password Security</h2>
+            <p>
+                Your account password is used to authenticate your login.
+                You should choose a strong password and never share it with
+                anyone. We take reasonable steps to protect account information,
+                but no website or online storage system can guarantee complete
+                security.
+            </p>
+
+            <h2>5. Sharing of Information</h2>
+            <p>
+                DailyDesk does not sell your personal information.
+                Information may be processed by the hosting or technical
+                service providers required to operate the website, or disclosed
+                when required by applicable law.
+            </p>
+
+            <h2>6. Data Storage</h2>
+            <p>
+                Account information and the records you create may be stored
+                using the website's database and related storage services.
+                The information is used to provide the features of DailyDesk.
+            </p>
+
+            <h2>7. Your Responsibility</h2>
+            <p>
+                You are responsible for keeping your login details private.
+                Avoid entering highly sensitive personal information into
+                your diary or other sections of the website.
+            </p>
+
+            <h2>8. Changes to This Policy</h2>
+            <p>
+                This Privacy Policy may be updated when necessary.
+                Any changes will be published on this page.
+                We encourage users to review this page occasionally.
+            </p>
+
+           <h2>9. Contact the Developer</h2>
+
+<p>
+    DailyDesk is developed and maintained by Ala Naveen.
+    If you have any questions, concerns, or requests regarding
+    this Privacy Policy or your personal information, you can
+    contact the developer using the details below.
+</p>
+
+<p>
+    <strong>Developer:</strong> Ala Naveen<br>
+    <strong>X:</strong>
+    <a href="https://x.com/ANeditss3103"
+       target="_blank"
+       rel="noopener noreferrer">
+        @ANeditss3103
+    </a><br>
+    <strong>Website:</strong><a href="https://dailydesk.infinityfreeapp.com"> dailydesk.infinityfreeapp.com</a><br>
+    <strong>Email:</strong>
+    <a href="mailto:alanaveen657@gmail.com">
+        alanaveen657@gmail.com
+    </a>
+</p>
+            <p class="last-updated">
+                Last Updated: December 8, 2026
+            </p>
+
+        </div>
+    </div>
+
+    <!-- SAME FOOTER AS OTHER PAGES -->
+    <div class="tool-footer"
+         onclick="window.scrollTo({top:0,behavior:'smooth'})">
+
+        <p class="tf-hint">&#8679; click to scroll top</p>
+
+        <p class="tf-copy">
+            DailyDesk &copy; 2026 | Your Daily Productivity Hub
+        </p>
+
+        <p class="dev-credit">Developed by Naveen</p>
+
+    </div>
+<script src="auth-nav.js?v=4"></script>
+</body>
+</html>
