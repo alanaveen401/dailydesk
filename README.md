@@ -1,8 +1,8 @@
-# Daily Desk
+# DailyDesk
 
 Personal productivity hub — Task Manager, Money Tracker, Book Tracker, and Diary, with an integrated AI assistant (Extera).
 
-🔗 **Open DailyDesk:** https://infinityfreeapp.com
+🔗 **Open DailyDesk:** https://dailydesk.infinityfreeapp.com
 
 ## What is DailyDesk?
 
@@ -12,9 +12,10 @@ Personal productivity hub — Task Manager, Money Tracker, Book Tracker, and Dia
 
 * **Daily Diary & Journaling:** Write down your daily thoughts, reflections, and memories in a clean, private space.
 * **Task & To-Do Management:** Plan your day, organize priorities, and check off tasks to stay productive.
-* **Personal Finance Tracker:** Keep an eye on your daily spending, income, and budget so you can manage your money effortlessly.
-* **Reading Log & Book Tracker:** Record the books you are currently reading, save finished titles, and track your reading progress over time.
-* **All-in-One Simplicity:** Built for everyday use—no jumping between five different apps just to manage your day.
+* **Personal Finance Tracker:** Keep track of your daily spending, income, and budget to manage your money effortlessly.
+* **Reading Log & Book Tracker:** Record the books you're currently reading, save completed titles, and monitor your reading progress over time.
+* **Automatic Evening Email Reminders:** Receive an automated daily email reminder every evening, helping users stay connected with their daily productivity routine.
+* **All-in-One Simplicity:** Manage your daily activities in one convenient platform without switching between multiple apps.
 
 ---
 
